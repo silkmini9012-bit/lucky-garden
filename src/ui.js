@@ -12,7 +12,7 @@
   var fx = [], floats = [], shake = 0, slowT = 0;
   var lastT = 0, phaseLock = null, modalOpen = null;
   var summonCd = 0, queued = 0, autoCd = 0, autoOn = false;
-  var lastToast = 0, lastSummonAt = 0, tipT = 0, goldShown = 0;
+  var lastToast = 0, lastSummonAt = 0, tipT = 0, goldShown = 0, lastFloater = 0;
   var cutQueue = [], cutT = 0, cutActive = null;
   var firstRun = true, summonCountThisRun = 0;
   var record = loadRecord();
