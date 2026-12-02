@@ -23,7 +23,8 @@ body{overflow:hidden}
 #app{position:relative;height:100dvh;width:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden}
 
 /* ---------- HUD ---------- */
-#hud{position:relative;z-index:20;padding:8px 12px 6px;background:linear-gradient(180deg,rgba(10,6,26,.96),rgba(10,6,26,.55) 70%,rgba(10,6,26,0));flex:0 0 auto}
+#app.titling #hud,#app.titling #panel{opacity:0;pointer-events:none}
+#hud{position:relative;z-index:20;transition:opacity .25s;padding:8px 12px 6px;background:linear-gradient(180deg,rgba(10,6,26,.96),rgba(10,6,26,.55) 70%,rgba(10,6,26,0));flex:0 0 auto}
 .hudrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .stage{display:flex;align-items:center;gap:7px;min-width:0}
 .stage b{font-family:"Black Han Sans","Jua",sans-serif;font-size:15px;letter-spacing:.2px;color:#fff;text-shadow:0 0 12px rgba(169,139,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -86,7 +87,7 @@ body{overflow:hidden}
 
 /* ---------- PANEL ---------- */
 #panel{position:relative;z-index:20;flex:0 0 auto;padding:7px 12px calc(9px + env(safe-area-inset-bottom));
-  background:linear-gradient(180deg,rgba(17,10,42,.86),rgba(8,5,20,.99));
+  background:linear-gradient(180deg,rgba(17,10,42,.86),rgba(8,5,20,.99));transition:opacity .25s;
   border-top:1px solid rgba(150,128,255,.22);box-shadow:0 -14px 40px rgba(60,30,140,.28)}
 #panelTop{display:flex;gap:7px;margin-bottom:7px}
 #panelTop button{height:32px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);
@@ -475,6 +476,9 @@ var LuckRPG = (function () {
     this.mythicCount = 0;
     this.mythicDone = {};
     this.maxCombo = 0;
+    this.maxGrade = 1;
+    this.fusionKills = 0;
+    this.comets = 0;
     this.combo = 0;
     this.comboT = 0;
 
@@ -714,6 +718,7 @@ var LuckRPG = (function () {
       cd: st.cd * 0.35, born: this.time, flash: 1, atkAnim: 0, shieldFx: 0
     };
     this.merges++;
+    if (grade > this.maxGrade) this.maxGrade = grade;
     if (this.rule && this.rule.id === 'harvest' && this.rng() < 0.15) {
       this.star += 1;
       this.log('bonusStar', { cell: keeps });
@@ -834,6 +839,7 @@ var LuckRPG = (function () {
       born: this.time, flash: 1.2, atkAnim: 0, shieldFx: 0
     };
     if (outcome === 'jackpot') { this.jackpots++; this.shake = 1.5; }
+    if (grade > this.maxGrade) this.maxGrade = grade;
     if (this.tut.step === 3) this.tut.step = 4;
     this.log('gamble', {
       outcome: outcome, cell: cell, type: t, grade: grade, color: UNITS[t].color,
@@ -902,6 +908,7 @@ var LuckRPG = (function () {
     var m = this.meteor;
     this.meteor = null;
     this.star += 3;
+    this.comets++;
     this.log('meteorGet', { cell: m.cell });
     return m;
   };
@@ -1413,6 +1420,9 @@ var LuckRPG = (function () {
     if (!e) return;
     this.enemies.splice(idx, 1);
     this.kills++;
+    for (var fq = 0; fq < CELLS; fq++) {
+      if (this.board[fq] && this.board[fq].mythic === 'fate') { this.fusionKills++; break; }
+    }
     var gold = Math.round((2.6 + this.wave * 0.55) * this.mods.goldMult * (e.boss ? 14 : e.elite ? 3 : 1) * (this.rule && this.rule.id === 'rampage' ? 1.5 : 1));
     this.gold += gold;
     if (e.kind === 'split' && !e.splitDone) {
@@ -1704,7 +1714,9 @@ var Sfx = (function () {
     window.addEventListener('orientationchange', function () { setTimeout(resize, 120); });
 
     $('#startBtn').addEventListener('click', startRun);
-    $('#againBtn').addEventListener('click', startRun);
+    $('#againBtn').addEventListener('click', function () {
+      record.runs = (record.runs || 0) + 1; saveRecord(); startRun();
+    });
     $('#endlessBtn').addEventListener('click', function () {
       hideOver();
       game.startEndless();
@@ -1726,7 +1738,7 @@ var Sfx = (function () {
       Sfx.tap();
     });
     $('#infoBtn').addEventListener('click', showInfo);
-    $('#infoClose').addEventListener('click', function () { ui.info.classList.add('hide'); });
+    $('#infoClose').addEventListener('click', function () { ui.info.classList.add('hide'); tutTarget = null; });
     $('#soundBtn').addEventListener('click', toggleSound);
     $('#tutSkip').addEventListener('click', function () { if (game) game.tut.done = true; hideTut(); });
 
@@ -1748,6 +1760,7 @@ var Sfx = (function () {
     });
 
     updateTitleRecord();
+    document.getElementById('app').classList.add('titling');
     drawOnce();
   }
 
@@ -1796,6 +1809,8 @@ var Sfx = (function () {
     fx.parts.length = 0; fx.rings.length = 0; fx.nums.length = 0; fx.bolts.length = 0; fx.beams.length = 0;
     shake = 0; flash = 0; drag = null; selected = -1;
     ui.title.classList.add('hide');
+    var appEl = document.getElementById('app');
+    if (appEl) appEl.classList.remove('titling');
     hideOver();
     ui.tut.classList.add('hide');
     syncAll();
@@ -1976,6 +1991,7 @@ var Sfx = (function () {
     }
     body.innerHTML = html;
     ui.info.classList.remove('hide');
+    ui.tut.classList.add('hide');
     Sfx.tap();
   }
 
@@ -3730,15 +3746,18 @@ var Sfx = (function () {
     running = false;
     var stats = [
       ['도달 웨이브', game.wave + (game.endless ? '' : ' / 12')],
+      ['최고 성급', game.maxGrade + '성'],
       ['처치', game.kills],
-      ['합성', game.merges],
+      ['합성', game.merges + '회'],
       ['잭팟', game.jackpots],
-      ['신화', game.mythicCount],
-      ['남은 생명', Math.ceil(game.tree)]
+      ['대융합 처리', game.fusionKills]
     ];
     $('#overKicker').textContent = win ? 'VICTORY' : 'RUN OVER';
     $('#overTitle').textContent = win ? '정원을 지켜냈다' : '정원이 잠들었다';
-    $('#overSub').textContent = win ? '운명의 문이 열렸다 · 무한 모드가 열린다' : ('웨이브 ' + game.wave + '에서 생명나무가 쓰러졌다');
+    var retry = win
+      ? ['운명을 쥐었다 · 무한 모드에서 더 버텨봐', '완벽한 정원이다. 이제 끝없는 밤으로']
+      : ['한 번만 더 성장하면 5성 정령에 도전할 수 있었다', '보스가 보였다 · 조합식을 노려봐', '운이 나빴을 뿐이다. 한 판 더'];
+    $('#overSub').textContent = (win ? retry[0] : retry[Math.floor(Math.random() * retry.length)]) + ' · 웨이브 ' + game.wave;
     $('#overStats').innerHTML = stats.map(function (s) {
       return '<div><span>' + s[0] + '</span><b>' + s[1] + '</b></div>';
     }).join('');

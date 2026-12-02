@@ -134,6 +134,9 @@ var LuckRPG = (function () {
     this.mythicCount = 0;
     this.mythicDone = {};
     this.maxCombo = 0;
+    this.maxGrade = 1;
+    this.fusionKills = 0;
+    this.comets = 0;
     this.combo = 0;
     this.comboT = 0;
 
@@ -373,6 +376,7 @@ var LuckRPG = (function () {
       cd: st.cd * 0.35, born: this.time, flash: 1, atkAnim: 0, shieldFx: 0
     };
     this.merges++;
+    if (grade > this.maxGrade) this.maxGrade = grade;
     if (this.rule && this.rule.id === 'harvest' && this.rng() < 0.15) {
       this.star += 1;
       this.log('bonusStar', { cell: keeps });
@@ -493,6 +497,7 @@ var LuckRPG = (function () {
       born: this.time, flash: 1.2, atkAnim: 0, shieldFx: 0
     };
     if (outcome === 'jackpot') { this.jackpots++; this.shake = 1.5; }
+    if (grade > this.maxGrade) this.maxGrade = grade;
     if (this.tut.step === 3) this.tut.step = 4;
     this.log('gamble', {
       outcome: outcome, cell: cell, type: t, grade: grade, color: UNITS[t].color,
@@ -561,6 +566,7 @@ var LuckRPG = (function () {
     var m = this.meteor;
     this.meteor = null;
     this.star += 3;
+    this.comets++;
     this.log('meteorGet', { cell: m.cell });
     return m;
   };
@@ -1072,6 +1078,9 @@ var LuckRPG = (function () {
     if (!e) return;
     this.enemies.splice(idx, 1);
     this.kills++;
+    for (var fq = 0; fq < CELLS; fq++) {
+      if (this.board[fq] && this.board[fq].mythic === 'fate') { this.fusionKills++; break; }
+    }
     var gold = Math.round((2.6 + this.wave * 0.55) * this.mods.goldMult * (e.boss ? 14 : e.elite ? 3 : 1) * (this.rule && this.rule.id === 'rampage' ? 1.5 : 1));
     this.gold += gold;
     if (e.kind === 'split' && !e.splitDone) {

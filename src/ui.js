@@ -77,7 +77,9 @@
     window.addEventListener('orientationchange', function () { setTimeout(resize, 120); });
 
     $('#startBtn').addEventListener('click', startRun);
-    $('#againBtn').addEventListener('click', startRun);
+    $('#againBtn').addEventListener('click', function () {
+      record.runs = (record.runs || 0) + 1; saveRecord(); startRun();
+    });
     $('#endlessBtn').addEventListener('click', function () {
       hideOver();
       game.startEndless();
@@ -99,7 +101,7 @@
       Sfx.tap();
     });
     $('#infoBtn').addEventListener('click', showInfo);
-    $('#infoClose').addEventListener('click', function () { ui.info.classList.add('hide'); });
+    $('#infoClose').addEventListener('click', function () { ui.info.classList.add('hide'); tutTarget = null; });
     $('#soundBtn').addEventListener('click', toggleSound);
     $('#tutSkip').addEventListener('click', function () { if (game) game.tut.done = true; hideTut(); });
 
@@ -121,6 +123,7 @@
     });
 
     updateTitleRecord();
+    document.getElementById('app').classList.add('titling');
     drawOnce();
   }
 
@@ -169,6 +172,8 @@
     fx.parts.length = 0; fx.rings.length = 0; fx.nums.length = 0; fx.bolts.length = 0; fx.beams.length = 0;
     shake = 0; flash = 0; drag = null; selected = -1;
     ui.title.classList.add('hide');
+    var appEl = document.getElementById('app');
+    if (appEl) appEl.classList.remove('titling');
     hideOver();
     ui.tut.classList.add('hide');
     syncAll();
@@ -349,6 +354,7 @@
     }
     body.innerHTML = html;
     ui.info.classList.remove('hide');
+    ui.tut.classList.add('hide');
     Sfx.tap();
   }
 
@@ -2103,15 +2109,18 @@
     running = false;
     var stats = [
       ['도달 웨이브', game.wave + (game.endless ? '' : ' / 12')],
+      ['최고 성급', game.maxGrade + '성'],
       ['처치', game.kills],
-      ['합성', game.merges],
+      ['합성', game.merges + '회'],
       ['잭팟', game.jackpots],
-      ['신화', game.mythicCount],
-      ['남은 생명', Math.ceil(game.tree)]
+      ['대융합 처리', game.fusionKills]
     ];
     $('#overKicker').textContent = win ? 'VICTORY' : 'RUN OVER';
     $('#overTitle').textContent = win ? '정원을 지켜냈다' : '정원이 잠들었다';
-    $('#overSub').textContent = win ? '운명의 문이 열렸다 · 무한 모드가 열린다' : ('웨이브 ' + game.wave + '에서 생명나무가 쓰러졌다');
+    var retry = win
+      ? ['운명을 쥐었다 · 무한 모드에서 더 버텨봐', '완벽한 정원이다. 이제 끝없는 밤으로']
+      : ['한 번만 더 성장하면 5성 정령에 도전할 수 있었다', '보스가 보였다 · 조합식을 노려봐', '운이 나빴을 뿐이다. 한 판 더'];
+    $('#overSub').textContent = (win ? retry[0] : retry[Math.floor(Math.random() * retry.length)]) + ' · 웨이브 ' + game.wave;
     $('#overStats').innerHTML = stats.map(function (s) {
       return '<div><span>' + s[0] + '</span><b>' + s[1] + '</b></div>';
     }).join('');
