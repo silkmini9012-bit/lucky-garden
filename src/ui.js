@@ -163,7 +163,20 @@
   }
 
   /* ---------------------------------------------------------- */
+  function errBox(msg) {
+    var d = document.getElementById('errbox');
+    if (!d) return;
+    d.style.display = 'block';
+    d.textContent = String(msg).slice(0, 500);
+  }
+  window.addEventListener('error', function (e) { errBox((e.message || '') + ' @' + (e.lineno || 0) + ':' + (e.colno || 0)); });
+
   function loop(ts) {
+    try { loopInner(ts); } catch (e) { errBox((e && e.stack) || e); }
+    requestAnimationFrame(loop);
+  }
+
+  function loopInner(ts) {
     var dt = lastT ? Math.min(0.05, (ts - lastT) / 1000) : 0.016;
     lastT = ts;
     var time = ts / 1000;
@@ -195,7 +208,6 @@
     if (tipT > 0) { tipT -= dt; if (tipT <= 0) ui.tip.classList.add('hide'); }
 
     draw(time, dt);
-    requestAnimationFrame(loop);
   }
 
   function checkPhase() {

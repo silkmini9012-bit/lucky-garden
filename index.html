@@ -131,7 +131,7 @@ body{
 .kicker{font-size:11px;letter-spacing:4px;color:#cdbaff;text-shadow:0 0 12px rgba(150,110,255,.8)}
 h1.title{margin:2px 0 0;font-size:52px;line-height:1.02;letter-spacing:2px;color:#fff;
   text-shadow:0 0 24px rgba(150,170,255,.65),0 2px 0 #2b1a63,0 8px 26px rgba(0,0,0,.8)}
-h1.title em{font-style:normal;background:linear-gradient(180deg,#fff6d8,#ffd479 55%,#ff9f3d);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(255,190,90,.45))}
+h1.title em{font-style:normal;color:#ffd479;text-shadow:0 0 22px rgba(255,190,90,.9),0 3px 0 #7a3a00}
 .tagline{font-size:15px;color:#dbe0ff;letter-spacing:.6px;margin-top:4px;text-shadow:0 2px 8px #000}
 .screen .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .chip{font-size:10px;padding:5px 9px;border-radius:20px;border:1px solid rgba(180,190,255,.28);background:rgba(20,14,50,.55);color:#c9d1ff;letter-spacing:.4px}
@@ -216,6 +216,7 @@ h1.title em{font-style:normal;background:linear-gradient(180deg,#fff6d8,#ffd479 
   background:rgba(8,5,24,.8);border:1px solid rgba(160,170,255,.25);padding:6px 12px;border-radius:20px;white-space:nowrap;transition:opacity .3s}
 #tip.hide{opacity:0}
 /* ---------- misc ---------- */
+#errbox{position:fixed;left:8px;right:8px;bottom:8px;z-index:99;display:none;background:rgba(120,0,20,.92);color:#fff;font:11px/1.4 monospace;padding:8px;border-radius:8px;white-space:pre-wrap}
 #frenzyTag{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:8;font-size:11px;letter-spacing:3px;color:#ffe1ff;
   padding:4px 12px;border-radius:20px;border:1px solid rgba(255,120,255,.55);background:rgba(70,0,80,.55);display:none}
 #frenzyTag.on{display:block;animation:pulseTag 1s infinite}
@@ -298,6 +299,7 @@ h1.title em{font-style:normal;background:linear-gradient(180deg,#fff6d8,#ffd479 
 <div id="modal" class="hidden"><div class="sheet"></div></div>
 <div id="toasts"></div>
 <div id="tip" class="hide"></div>
+<div id="errbox"></div>
 
 <script>
 /* ============================================================
@@ -1548,7 +1550,20 @@ var Sfx = (function () {
   }
 
   /* ---------------------------------------------------------- */
+  function errBox(msg) {
+    var d = document.getElementById('errbox');
+    if (!d) return;
+    d.style.display = 'block';
+    d.textContent = String(msg).slice(0, 500);
+  }
+  window.addEventListener('error', function (e) { errBox((e.message || '') + ' @' + (e.lineno || 0) + ':' + (e.colno || 0)); });
+
   function loop(ts) {
+    try { loopInner(ts); } catch (e) { errBox((e && e.stack) || e); }
+    requestAnimationFrame(loop);
+  }
+
+  function loopInner(ts) {
     var dt = lastT ? Math.min(0.05, (ts - lastT) / 1000) : 0.016;
     lastT = ts;
     var time = ts / 1000;
@@ -1580,7 +1595,6 @@ var Sfx = (function () {
     if (tipT > 0) { tipT -= dt; if (tipT <= 0) ui.tip.classList.add('hide'); }
 
     draw(time, dt);
-    requestAnimationFrame(loop);
   }
 
   function checkPhase() {
