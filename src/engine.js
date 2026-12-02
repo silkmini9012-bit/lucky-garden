@@ -52,6 +52,14 @@ var LuckRPG = (function () {
     { id: 'gold', name: '황금 물결', sub: '금화 +35', color: '#ffc35c' }
   ];
 
+  var RUN_RULES = [
+    { id: 'night', name: '전설의 밤', short: '전설의 밤', desc: '소환에서 2성이 2배로 나온다 · 소환비 +20%', color: '#a98bff' },
+    { id: 'rampage', name: '재앙의 폭주', short: '재앙의 폭주', desc: '적이 25% 빠르다 · 처치 금화 1.5배', color: '#ff5f7a' },
+    { id: 'harvest', name: '풍요의 계절', short: '풍요의 계절', desc: '합성할 때 15% 확률로 별빛 +1', color: '#ffcf6a' }
+  ];
+
+  var FUSION = { name: '운명의 씨앗', atk: 240, cd: 1.25, hp: 2600, color: '#ffd76a', glow: '#fff3c0' };
+
   var STAGES = [
     { name: '새벽 정원', tint: '#7d8cff' },
     { name: '서리 화원', tint: '#8ff0ff' },
@@ -63,7 +71,9 @@ var LuckRPG = (function () {
     hound: { name: '가시 사냥개', hp: 0.72, spd: 0.105, dmg: 0.85, r: 0.044, color: '#ff6b8b' },
     brute: { name: '썩은 거인', hp: 2.6, spd: 0.050, dmg: 1.8, r: 0.072, color: '#7a5cff' },
     wisp: { name: '저주불꽃', hp: 0.85, spd: 0.065, dmg: 1.15, r: 0.046, color: '#ff9f5c' },
-    elite: { name: '재앙 결정', hp: 4.6, spd: 0.055, dmg: 1.6, r: 0.074, color: '#ffd36b' }
+    elite: { name: '재앙 결정', hp: 4.6, spd: 0.055, dmg: 1.6, r: 0.074, color: '#ffd36b' },
+    runner: { name: '재앙 추적자', hp: 0.55, spd: 0.145, dmg: 0.75, r: 0.040, color: '#ff4d78', pass: true },
+    split: { name: '분열하는 재앙', hp: 1.35, spd: 0.052, dmg: 1.05, r: 0.052, color: '#b06bff' }
   };
 
   var BOSSES = [
@@ -133,6 +143,13 @@ var LuckRPG = (function () {
     this.shake = 0;
     this.pendingWave = false;
     this.graceUsed = false;
+    this.rule = (this.rng() < 0.45) ? RUN_RULES[Math.floor(this.rng() * RUN_RULES.length)] : null;
+    this.meteor = null;
+    this.freeze = 0;
+    this.fusedUsed = false;
+    this.fusionOffer = false;
+    this.fusionPause = false;
+    this.fusionCount = 0;
 
     this.forcedFire = 3;        // first three summons are fire (tutorial merge)
     this.forceGambleGood = 1;   // first gamble is a big win
@@ -175,6 +192,7 @@ var LuckRPG = (function () {
   Game.prototype.summonCost = function () {
     var c = 6 + this.stage * 1;
     if (this.buff && this.buff.id === 'half') c = Math.ceil(c * 0.5);
+    if (this.rule && this.rule.id === 'night') c = Math.ceil(c * 1.2);
     return c;
   };
   Game.prototype.emptyCells = function () {
@@ -191,6 +209,9 @@ var LuckRPG = (function () {
   };
 
   Game.prototype.unitStats = function (u) {
+    if (u.mythic === 'fate') {
+      return { atk: FUSION.atk, hp: FUSION.hp, cd: FUSION.cd, color: FUSION.color, glow: FUSION.glow };
+    }
     if (u.mythic) {
       var m = MYTHICS[u.mythic === 'chaos' ? 0 : 1];
       return { atk: m.atk * (1 + 0.18 * (this.mythicCount - 1)), hp: m.hp, cd: m.cd, color: m.color, glow: m.glow };
@@ -272,15 +293,17 @@ var LuckRPG = (function () {
 
     var cell = this.pickCell(t);
     if (cell < 0) return { err: 'full' };
-    var st = this.unitStats({ type: t, grade: 1, mythic: null });
+    var grade = 1;
+    if (this.rule && this.rule.id === 'night' && this.rng() < 0.2) grade = 2;
+    var st = this.unitStats({ type: t, grade: grade, mythic: null });
     this.board[cell] = {
-      type: t, grade: 1, hp: st.hp, maxHp: st.hp, cd: st.cd * (0.3 + this.rng() * 0.5),
+      type: t, grade: grade, hp: st.hp, maxHp: st.hp, cd: st.cd * (0.3 + this.rng() * 0.5),
       born: this.time, flash: 0.9, atkAnim: 0, shieldFx: 0
     };
     if (this.awaitFirst) { this.awaitFirst = false; this.spawnTimer = 0.5; }
     if (this.tut.step === 1 && this.summons >= 1) this.tut.step = 2;
 
-    this.log('summon', { cell: cell, type: t, grade: 1, cost: cost, free: free });
+    this.log('summon', { cell: cell, type: t, grade: grade, cost: cost, free: free });
     var merges = this.checkTriples();
     return { ok: true, cell: cell, type: t, cost: cost, merges: merges };
   };
@@ -350,6 +373,10 @@ var LuckRPG = (function () {
       cd: st.cd * 0.35, born: this.time, flash: 1, atkAnim: 0, shieldFx: 0
     };
     this.merges++;
+    if (this.rule && this.rule.id === 'harvest' && this.rng() < 0.15) {
+      this.star += 1;
+      this.log('bonusStar', { cell: keeps });
+    }
     if (this.tut.step === 2) this.tut.step = 3;
     this.combo++;
     this.comboT = 2.2;
@@ -478,7 +505,7 @@ var LuckRPG = (function () {
   // ---------------------------------------------------------
   // waves
   Game.prototype.waveHp = function (w) {
-    return 19 * Math.pow(1.42, w - 1) * (this.stage >= 1 ? 1.05 : 1) * (this.stage >= 2 ? 1.07 : 1);
+    return 22 * Math.pow(1.42, w - 1) * (this.stage >= 1 ? 1.05 : 1) * (this.stage >= 2 ? 1.07 : 1);
   };
   Game.prototype.waveDmg = function (w) {
     return (6.2 + w * 0.72) * Math.pow(1.05, w - 1);
@@ -510,6 +537,105 @@ var LuckRPG = (function () {
     } else {
       this.log('wave', { wave: this.wave, stage: this.stage, count: count });
     }
+    if (this.wave === 8 && !this.fusedUsed) {
+      this.fusionOffer = true;
+      this.fusionPause = true;
+      this.log('fusionOffer', {});
+    } else if (this.wave >= 3 && this.rng() < 0.38 && !this.meteor) {
+      this.spawnMeteor();
+    }
+  };
+
+  // ---------------------------------------------------------
+  // 돌발 이벤트: 별빛 유성
+  Game.prototype.spawnMeteor = function () {
+    var empty = this.emptyCells();
+    if (!empty.length) return;
+    var cell = empty[Math.floor(this.rng() * empty.length)];
+    this.meteor = { cell: cell, t: 7, max: 7 };
+    this.log('meteor', { cell: cell });
+  };
+
+  Game.prototype.takeMeteor = function () {
+    if (!this.meteor) return null;
+    var m = this.meteor;
+    this.meteor = null;
+    this.star += 3;
+    this.log('meteorGet', { cell: m.cell });
+    return m;
+  };
+
+  // ---------------------------------------------------------
+  // 8웨이브: 운명의 대융합
+  Game.prototype.acceptFusion = function () {
+    if (!this.fusionPause) return { err: 'none' };
+    this.fusionPause = false;
+    this.fusionOffer = false;
+    this.fusedUsed = true;
+    var list = [], i;
+    for (i = 0; i < CELLS; i++) {
+      var u = this.board[i];
+      if (u && !u.mythic) list.push(i);
+    }
+    list.sort(function (a, b) {
+      return (this.board[b].grade * 1000 + this.board[b].hp) - (this.board[a].grade * 1000 + this.board[a].hp);
+    }.bind(this));
+    var take = list.slice(0, 3);
+    var cell = take.length ? take[0] : this.emptyCells()[0];
+    if (cell === undefined) cell = 5;
+    for (i = 0; i < take.length; i++) this.board[take[i]] = null;
+    this.board[cell] = {
+      mythic: 'fate', type: 0, grade: 5, hp: FUSION.hp, maxHp: FUSION.hp,
+      cd: 0.45, ttl: 16, born: this.time, flash: 1.5, atkAnim: 0, shieldFx: 0
+    };
+    this.star += 2;
+    this.shake = 1.6;
+    this.log('fusion', { cell: cell, name: FUSION.name });
+    return { ok: true, cell: cell };
+  };
+
+  Game.prototype.declineFusion = function () {
+    if (!this.fusionPause) return { err: 'none' };
+    this.fusionPause = false;
+    this.fusionOffer = false;
+    this.fusedUsed = true;
+    this.star += 4;
+    this.log('fusionSkip', {});
+    return { ok: true };
+  };
+
+  Game.prototype.fateBeam = function (u, cellIdx) {
+    var st = this.unitStats(u);
+    var hits = 0;
+    for (var i = 0; i < this.enemies.length; i++) {
+      var e = this.enemies[i];
+      if (e.hp <= 0) continue;
+      this.hit(e, st.atk * (e.boss ? 1.1 : 1), true, '#ffd76a');
+      hits++;
+    }
+    this.shake = 0.7;
+    this.log('fateBeam', { x: LAYOUT.colX[cellIdx % COLS], y: LAYOUT.rowY[Math.floor(cellIdx / COLS)], hits: hits });
+    return true;
+  };
+
+  Game.prototype.bossGimmick = function (b) {
+    if (b.gimmick === 'freeze') {
+      this.freeze = 2.6;
+      this.log('bossFreeze', { name: b.name, color: b.color });
+    } else if (b.gimmick === 'drain') {
+      b.g2 = true;
+      b.spd *= 1.45;
+      b.dmg *= 1.2;
+      this.log('bossDrain', { name: b.name, color: b.color });
+    } else {
+      b.g2 = true;
+      for (var i = 0; i < 3; i++) {
+        var m = this.spawnEnemy('hound');
+        m.x = b.x + (i - 1) * 0.05;
+        m.y = b.y + 0.03;
+      }
+      this.log('bossMinions', { name: b.name, color: b.color });
+    }
   };
 
   Game.prototype.spinRoulette = function () {
@@ -530,7 +656,8 @@ var LuckRPG = (function () {
       boss: true, kind: 'boss', name: b.name, color: b.color, eyes: b.eyes,
       lane: 1 + Math.floor(this.rng() * 2), x: 0, y: LAYOUT.spawnY,
       hp: hp, maxHp: hp, spd: 0.028, dmg: this.waveDmg(this.wave) * 1.9, r: b.r,
-      atkCd: 1.6, atkTimer: 1.4, slow: 0, flash: 0, t: 0, slamTimer: 5, phase: 0, wob: this.rng() * 6.28, hitT: 0, elite: false
+      atkCd: 1.6, atkTimer: 1.4, slow: 0, flash: 0, t: 0, slamTimer: 5, phase: 0, wob: this.rng() * 6.28, hitT: 0, elite: false,
+      gimmick: ['brute', 'freeze', 'drain'][Math.min(2, this.stage)], g2: false, drainAcc: 0
     };
     boss.x = LAYOUT.colX[boss.lane];
     this.enemies.push(boss);
@@ -544,17 +671,19 @@ var LuckRPG = (function () {
       if (w <= 2) kind = r < 0.72 ? 'mote' : 'hound';
       else if (w <= 6) kind = r < 0.45 ? 'mote' : r < 0.75 ? 'hound' : 'brute';
       else if (w <= 10) kind = r < 0.3 ? 'mote' : r < 0.55 ? 'hound' : r < 0.8 ? 'brute' : 'wisp';
-      else kind = r < 0.22 ? 'mote' : r < 0.45 ? 'hound' : r < 0.68 ? 'brute' : r < 0.88 ? 'wisp' : 'elite';
+      else if (w <= 7) kind = r < 0.18 ? 'mote' : r < 0.4 ? 'hound' : r < 0.6 ? 'brute' : r < 0.78 ? 'wisp' : r < 0.92 ? 'split' : 'elite';
+      else kind = r < 0.13 ? 'mote' : r < 0.32 ? 'hound' : r < 0.5 ? 'brute' : r < 0.64 ? 'wisp'
+        : r < 0.78 ? 'split' : r < 0.92 ? 'runner' : 'elite';
     }
     var k = ENEMY_KINDS[kind];
     var hp = this.waveHp(w) * k.hp * (0.9 + this.rng() * 0.2);
     if (kind === 'elite') hp *= 2.6;
     var lane = Math.floor(this.rng() * COLS);
     var e = {
-      boss: false, kind: kind, name: k.name, color: k.color, lane: lane,
+      boss: false, kind: kind, name: k.name, color: k.color, lane: lane, pass: !!k.pass,
       x: LAYOUT.colX[lane] + (this.rng() - 0.5) * 0.02,
       y: LAYOUT.spawnY - this.rng() * 0.05,
-      hp: hp, maxHp: hp, spd: k.spd * (0.92 + this.rng() * 0.16),
+      hp: hp, maxHp: hp, spd: k.spd * (0.92 + this.rng() * 0.16) * (this.rule && this.rule.id === 'rampage' ? 1.25 : 1),
       dmg: this.waveDmg(w) * k.dmg, r: k.r,
       atkCd: 1.25, atkTimer: 1.0, slow: 0, flash: 0, t: this.rng() * 3,
       elite: kind === 'elite', hitT: 0, wob: this.rng() * 6.28
@@ -572,8 +701,13 @@ var LuckRPG = (function () {
     this.waveT += dt;
 
     if (this.comboT > 0) { this.comboT -= dt; if (this.comboT <= 0) this.combo = 0; }
+    if (this.fusionPause) return;
 
     var i, u, e;
+    if (this.meteor) {
+      this.meteor.t -= dt;
+      if (this.meteor.t <= 0) { this.log('meteorMiss', { cell: this.meteor.cell }); this.meteor = null; }
+    }
 
     // spawning
     if (this.spawnLeft > 0 && !this.awaitFirst) {
@@ -595,6 +729,8 @@ var LuckRPG = (function () {
       }
     }
 
+    if (this.freeze > 0) this.freeze -= dt;
+
     // units act
     for (i = 0; i < CELLS; i++) {
       u = this.board[i];
@@ -602,11 +738,22 @@ var LuckRPG = (function () {
       u.flash = Math.max(0, u.flash - dt * 2.2);
       u.atkAnim = Math.max(0, u.atkAnim - dt * 4);
       u.shieldFx = Math.max(0, u.shieldFx - dt * 2);
+      if (u.ttl !== undefined) {
+        u.ttl -= dt;
+        if (u.ttl <= 0) {
+          this.board[i] = null;
+          this.log('fateEnd', { cell: i });
+          continue;
+        }
+      }
+      if (this.freeze > 0) { u.cd = 0.1; continue; }
       var st = this.unitStats(u);
       if (u.cd > 0) { u.cd -= dt * this.mods.cd; continue; }
       var target = this.pickTarget(this.cellPos(i));
       var acted = false;
-      if (u.mythic === 'world') {
+      if (u.mythic === 'fate') {
+        acted = this.fateBeam(u, i);
+      } else if (u.mythic === 'world') {
         this.worldPulse(u, i);
         acted = true;
       } else if (u.mythic === 'chaos') {
@@ -658,7 +805,11 @@ var LuckRPG = (function () {
       if (e.boss) {
         e.slamTimer -= dt;
         if (e.slamTimer <= 0) { e.slamTimer = 6.5; this.bossSlam(e); }
-        if (!e.phase && e.hp < e.maxHp * 0.5) { e.phase = 1; this.bossSlam(e); }
+        if (!e.phase && e.hp < e.maxHp * 0.6) { e.phase = 1; this.bossGimmick(e); }
+        if (e.gimmick === 'drain' && e.g2) {
+          e.drainAcc += dt * 3.2;
+          if (e.drainAcc > 1) { this.damageTree(e.drainAcc, e); e.drainAcc = 0; }
+        }
       }
       if (e.hp <= 0) this.killEnemy(i);
     }
@@ -687,6 +838,7 @@ var LuckRPG = (function () {
   };
 
   Game.prototype.enemyBlocker = function (e) {
+    if (e.pass) return -1;
     // nearest occupied cell in this lane whose center is below the enemy
     var c = e.lane;
     for (var r = 0; r < ROWS; r++) {
@@ -694,7 +846,7 @@ var LuckRPG = (function () {
       var u = this.board[idx];
       if (!u) continue;
       var y = LAYOUT.rowY[r];
-      if (e.y >= y - LAYOUT.cellH * 0.42 && e.y <= y + LAYOUT.cellH * 0.5) return idx;
+      if (e.y >= y - LAYOUT.cellH * 0.72 && e.y <= y + LAYOUT.cellH * 0.5) return idx;
       if (e.y < y) return -1;  // next row is lower; not reached yet
     }
     return -1;
@@ -920,8 +1072,23 @@ var LuckRPG = (function () {
     if (!e) return;
     this.enemies.splice(idx, 1);
     this.kills++;
-    var gold = Math.round((2.6 + this.wave * 0.55) * this.mods.goldMult * (e.boss ? 14 : e.elite ? 3 : 1));
+    var gold = Math.round((2.6 + this.wave * 0.55) * this.mods.goldMult * (e.boss ? 14 : e.elite ? 3 : 1) * (this.rule && this.rule.id === 'rampage' ? 1.5 : 1));
     this.gold += gold;
+    if (e.kind === 'split' && !e.splitDone) {
+      for (var sp2 = 0; sp2 < 2; sp2++) {
+        var ko = ENEMY_KINDS.mote;
+        var chp = this.waveHp(this.wave) * ko.hp * 0.45;
+        var ce = {
+          boss: false, kind: 'mote', name: ko.name, color: ko.color, lane: e.lane, pass: false,
+          x: e.x + (sp2 ? 0.035 : -0.035), y: e.y + 0.01,
+          hp: chp, maxHp: chp, spd: ko.spd * 1.05, dmg: this.waveDmg(this.wave) * ko.dmg * 0.7,
+          r: ko.r * 0.85, atkCd: 1.25, atkTimer: 1.0, slow: 0, flash: 0, t: this.rng() * 3,
+          elite: false, hitT: 0, wob: this.rng() * 6.28, splitDone: true
+        };
+        this.enemies.push(ce);
+      }
+      this.log('splitSpawn', { x: e.x, y: e.y });
+    }
     var star = e.boss ? 3 : (e.elite && this.rng() < 0.4 ? 1 : 0);
     this.star += star;
     if (e.boss) { this.boss = null; this.star += 0; this.shake = 1.4; }

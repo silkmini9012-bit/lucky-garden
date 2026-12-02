@@ -27,6 +27,8 @@ function play(seed, opt) {
     gambleT -= dt;
     if (gambleT <= 0) { gambleT = 4.0; if (g.star >= 3 && !g.boardFull()) g.gamble(); }
     if (g.mythicReady()) g.summonMythic();
+    if (g.fusionPause) g.acceptFusion();
+    if (g.meteor && g.meteor.t < 4.2) g.takeMeteor();
     g.update(dt);
     t += dt;
     if (g.tree < minTree) minTree = g.tree;
