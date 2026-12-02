@@ -106,7 +106,7 @@
     $('#title').classList.add('hide');
     ui.hpbar.classList.remove('low');
     refreshRoster(true);
-    showBanner('새벽 정원', '운명의 씨앗이 깨어난다', false);
+    showBanner('새벽 정원', '황금 버튼을 눌러 씨앗을 피워라', false);
     setTip('황금 버튼을 누르면 씨앗이 피어난다', 4.5);
     if (firstRun) { firstRun = false; }
     saveRecord();
@@ -446,6 +446,7 @@
     var cost = game.summonCost();
     ui.cost.textContent = game.frenzy > 0 ? '무료' : '✦ ' + cost;
     ui.summon.classList.toggle('cant', game.gold < cost && game.frenzy <= 0);
+    ui.summon.classList.toggle('attention', !!game.awaitFirst);
     ui.summon.classList.toggle('free', game.frenzy > 0);
     if (game.boss) {
       ui.bossbar.classList.add('on');

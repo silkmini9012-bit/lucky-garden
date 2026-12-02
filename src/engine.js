@@ -153,6 +153,7 @@ var LuckRPG = (function () {
     this.weighCards = [];
     this.weighResult = null;
     this.stats = { dmg: 0, gold: 0, summons: 0 };
+    this.awaitFirst = true;
     this.freeSummons = 0;
     this.startWave();
   };
@@ -472,8 +473,11 @@ var LuckRPG = (function () {
 
     for (i = 0; i < this.enemies.length; i++) this.enemies[i].hitT = Math.max(0, this.enemies[i].hitT - dt);
 
+    if (this.awaitFirst) {
+      if (this.summons > 0) { this.awaitFirst = false; this.spawnTimer = 0.4; }
+    }
     // spawning
-    if (this.spawnLeft > 0) {
+    if (!this.awaitFirst && this.spawnLeft > 0) {
       this.spawnTimer -= dt;
       if (this.spawnTimer <= 0) {
         this.spawnEnemy();
@@ -540,7 +544,7 @@ var LuckRPG = (function () {
     }
 
     // wave clear
-    if (this.spawnLeft <= 0 && this.enemies.length === 0 && this.phase === 'battle') {
+    if (!this.awaitFirst && this.spawnLeft <= 0 && this.enemies.length === 0 && this.phase === 'battle') {
       this.onWaveClear();
     }
   };
@@ -817,6 +821,7 @@ var LuckRPG = (function () {
     this.phase = 'battle';
     this.weighDone = 0;
     this.graceUsed = false;
+    this.awaitFirst = false;
     this.phaseT = 0;
     this.log('stage', { stage: this.stage });
     this.startWave();
@@ -919,6 +924,7 @@ var LuckRPG = (function () {
     this.maxWave = 0;
     this.phase = 'battle';
     this.graceUsed = false;
+    this.awaitFirst = false;
     this.weighDone = 0;
     this.coreHp = this.coreMax;
     this.startWave();
