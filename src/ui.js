@@ -170,10 +170,9 @@
     ui.tut.classList.add('hide');
     syncAll();
     if (game.rule) {
-      setTimeout(function () { banner('운명의 정원', game.rule.name + ' · ' + game.rule.desc, 3.4); }, 260);
-      toast('이번 판의 운명: ' + game.rule.name, 'pink');
+      setTimeout(function () { toast('운명의 정원 · <b>' + game.rule.name + '</b> — ' + game.rule.desc, 'pink'); }, 300);
     } else {
-      setTimeout(function () { banner('운명의 정원', '평범한 하루 · 특별 규칙 없음', 2.6); }, 260);
+      setTimeout(function () { toast('운명의 정원 · 평범한 하루 — 특별 규칙 없음', 'cyan'); }, 300);
     }
     loop(performance.now());
   }
@@ -670,7 +669,8 @@
         return;
       }
       clearInterval(iv);
-      el.innerHTML = '<b style="background:' + e.color + '">' + e.name + '</b><small>' + e.sub + '</small>';
+      var rc = (game && game.rule) ? '<b style="background:' + game.rule.color + '">' + game.rule.name + '</b>' : '';
+      el.innerHTML = rc + '<b style="background:' + e.color + '">' + e.name + '</b><small>' + e.sub + '</small>';
       el.style.borderColor = e.color;
     }, 90);
   }
