@@ -639,7 +639,21 @@
     }
     drawParticles(dt, w, h);
     drawFireflies(time, w, h);
+    drawPetals(time, w, h);
     ctx.restore();
+  }
+
+  function drawPetals(time, w, h) {
+    for (var i = 0; i < 9; i++) {
+      var t = time * 0.12 + i * 1.7;
+      var x = ((i * 0.11 + 0.06 * Math.sin(t)) % 1) * w;
+      var y = ((i * 0.09 + t * 0.03) % 1) * h * 0.85;
+      var a = 0.18 + 0.2 * Math.abs(Math.sin(t * 1.3));
+      ctx.save(); ctx.translate(x, y); ctx.rotate(t * 1.6);
+      ctx.fillStyle = 'rgba(255,190,220,' + a.toFixed(2) + ')';
+      ctx.beginPath(); ctx.ellipse(0, 0, 3, 1.4, 0, 0, 6.283); ctx.fill();
+      ctx.restore();
+    }
   }
 
   function drawFireflies(time, w, h) {
@@ -657,11 +671,16 @@
   }
 
   function drawSky(time, w, h) {
+    var tint = game ? game.stageDef().tint : '#6f8cff';
     var g = ctx.createLinearGradient(0, 0, 0, h);
     g.addColorStop(0, '#0a0524');
     g.addColorStop(0.5, '#120a35');
     g.addColorStop(1, '#1d0f3e');
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    var tg = ctx.createRadialGradient(w * 0.5, -h * 0.1, 10, w * 0.5, -h * 0.1, h * 0.75);
+    tg.addColorStop(0, hexA(tint, 0.16));
+    tg.addColorStop(1, hexA(tint, 0));
+    ctx.fillStyle = tg; ctx.fillRect(0, 0, w, h);
     // moon
     var mx = w * 0.82, my = h * 0.14, mr = w * 0.075;
     var mg = ctx.createRadialGradient(mx, my, mr * 0.2, mx, my, mr * 3);
@@ -710,14 +729,20 @@
     g.addColorStop(0.35, 'rgba(24,52,54,.7)');
     g.addColorStop(1, 'rgba(10,30,32,.95)');
     ctx.fillStyle = g; ctx.fillRect(0, y - 10, w, h - y + 10);
+    ctx.strokeStyle = 'rgba(70,150,120,.25)'; ctx.lineWidth = 1;
+    for (var k = 0; k < 18; k++) {
+      var gx = (k * 0.058 + 0.02) * w;
+      var gh = 6 + (k % 4) * 4;
+      ctx.beginPath(); ctx.moveTo(gx, h); ctx.quadraticCurveTo(gx + 3, h - gh, gx + 1, h - gh - 2); ctx.stroke();
+    }
     for (var i = 0; i < flowers.length; i++) {
       var f = flowers[i];
       var fx2 = f.x * w, fy = f.y * h;
-      var a = 0.35 + 0.35 * Math.sin(time * 1.2 + f.p);
-      ctx.fillStyle = f.c.replace(')', ',' + a.toFixed(2) + ')').replace('#', 'rgba(').length ? f.c : f.c;
+      var a = 0.4 + 0.4 * Math.sin(time * 1.2 + f.p);
       ctx.globalAlpha = a; ctx.fillStyle = f.c;
-      ctx.beginPath(); ctx.arc(fx2, fy, f.s, 0, 6.283); ctx.fill();
-      ctx.globalAlpha = 1;
+      ctx.shadowColor = f.c; ctx.shadowBlur = 8;
+      ctx.beginPath(); ctx.arc(fx2, fy, f.s * 1.6, 0, 6.283); ctx.fill();
+      ctx.shadowBlur = 0; ctx.globalAlpha = 1;
     }
   }
 
@@ -752,7 +777,7 @@
     ctx.stroke();
 
     // canopy
-    var blobs = [[0.03, 0.3, 0.11], [-0.04, 0.37, 0.09], [0.09, 0.4, 0.08], [-0.01, 0.19, 0.075], [0.06, 0.5, 0.065], [-0.06, 0.49, 0.06]];
+    var blobs = [[0.02, 0.28, 0.14], [-0.05, 0.36, 0.11], [0.09, 0.38, 0.10], [-0.01, 0.18, 0.10], [0.07, 0.5, 0.08], [-0.07, 0.48, 0.075], [0.13, 0.25, 0.08], [-0.1, 0.26, 0.07]];
     for (var i = 0; i < blobs.length; i++) {
       var b = blobs[i];
       var bx = cx + (b[0] * w) + sway, by = h * b[1], br = w * b[2];
@@ -769,6 +794,17 @@
       var ly = h * (0.24 + (k % 5) * 0.05) + Math.sin(a * 1.3) * 6;
       ctx.fillStyle = 'rgba(255,235,170,' + (0.3 + 0.4 * Math.abs(Math.sin(a * 2))) + ')';
       ctx.beginPath(); ctx.arc(lx, ly, 1.5, 0, 6.283); ctx.fill();
+    }
+    // hanging light vines
+    for (var v = 0; v < 5; v++) {
+      var vx = cx + (-0.06 + v * 0.035) * w;
+      var vy = h * (0.26 + (v % 3) * 0.04);
+      ctx.strokeStyle = hexA('#bfffd0', 0.18); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(vx, vy); ctx.quadraticCurveTo(vx + 4, vy + h * 0.06, vx - 3, vy + h * 0.11); ctx.stroke();
+      for (var q = 0; q < 3; q++) {
+        ctx.fillStyle = 'rgba(255,240,170,' + (0.35 + 0.3 * Math.sin(time * 1.6 + v + q)) + ')';
+        ctx.beginPath(); ctx.arc(vx + Math.sin(q * 2 + v) * 3, vy + h * (0.04 + q * 0.025), 1.3, 0, 6.283); ctx.fill();
+      }
     }
     // life ring at base
     if (game) {
@@ -869,6 +905,17 @@
       eg.addColorStop(0, hexA(e.color, 0.95));
       eg.addColorStop(1, hexA(e.color, 0.55));
       ctx.fillStyle = eg; ctx.fill();
+      // thorns
+      ctx.fillStyle = hexA(e.color, 0.75);
+      for (var th = 0; th < 6; th++) {
+        var ta = time * 0.6 + th * 1.05 + i;
+        var tx = x + Math.cos(ta) * r * 1.02, ty = y + Math.sin(ta) * r * 0.95;
+        ctx.beginPath();
+        ctx.moveTo(tx + Math.cos(ta) * r * 0.5, ty + Math.sin(ta) * r * 0.5);
+        ctx.lineTo(tx + Math.cos(ta + 0.35) * r * 0.18, ty + Math.sin(ta + 0.35) * r * 0.18);
+        ctx.lineTo(tx + Math.cos(ta - 0.35) * r * 0.18, ty + Math.sin(ta - 0.35) * r * 0.18);
+        ctx.closePath(); ctx.fill();
+      }
       // eyes
       ctx.fillStyle = '#ffefc9';
       ctx.beginPath(); ctx.arc(x - r * 0.32, y - r * 0.1, r * 0.12, 0, 6.283); ctx.fill();
