@@ -198,7 +198,7 @@ var LuckRPG = (function () {
     var diff = Math.pow(1.73, st);
     if (endless) diff = Math.pow(1.73, 6) * Math.pow(1.09, Math.floor(this.wave / 5));
     var wmult = [1.0, 1.55, 2.2, 3.0, 1.0][waveNo];
-    this.hpBase = 80 * diff * wmult * (st === 0 ? 0.55 : 1);
+    this.hpBase = 76 * diff * wmult * (st === 0 ? 0.55 : 1);
     this.dmgBase = (7 + st * 2.6) * (1 + (endless ? Math.floor(this.wave / 5) * 0.3 : 0));
 
     var count = [8, 10, 10, 13, 0][waveNo] + Math.min(6, Math.floor(st * 0.8));
@@ -254,7 +254,7 @@ var LuckRPG = (function () {
     var y = 16 + this.rng() * 68;
     var e = {
       kind: kind, x: 90 + this.rng() * 8, y: y, hp: hp, maxHp: hp,
-      spd: k.spd * 1.3 * (0.9 + this.rng() * 0.2) * (this.stageDef().gim === 'frost' ? 0.78 : 1) * (1 - this.mods.stall),
+      spd: k.spd * 1.15 * (0.9 + this.rng() * 0.2) * (this.stageDef().gim === 'frost' ? 0.78 : 1) * (1 - this.mods.stall),
       dmg: this.dmgBase * k.dmg, r: k.r, color: k.color, elite: !!k.elite, ranged: !!k.ranged,
       t: this.rng() * 3, atkCd: 1.1 + this.rng() * 0.5, slowT: 0, flash: 0, hitT: 0
     };
