@@ -7,7 +7,7 @@ def read(p):
     with open(os.path.join(ROOT, p), encoding='utf-8') as f:
         return f.read()
 
-html = read('index.html')
+html = read('src/template.html')
 html = html.replace('/*__CSS__*/', read('src/style.css'))
 html = html.replace('/*__ENGINE__*/', read('src/engine.js'))
 html = html.replace('/*__AUDIO__*/', read('src/audio.js'))
@@ -23,6 +23,9 @@ html = html.replace('url("assets/title.jpg")', 'url("data:image/jpeg;base64,' + 
 out = os.path.join(ROOT, 'dist')
 os.makedirs(out, exist_ok=True)
 path = os.path.join(out, 'index.html')
+root_path = os.path.join(ROOT, 'index.html')
 with open(path, 'w', encoding='utf-8') as f:
     f.write(html)
-print('built', path, len(html), 'chars')
+with open(root_path, 'w', encoding='utf-8') as f:
+    f.write(html)
+print('built', path, 'and root index.html', len(html), 'chars')

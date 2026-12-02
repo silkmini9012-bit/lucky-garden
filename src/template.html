@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070418">
+<meta name="description" content="운의 정원 — 누를 때마다, 기적이 자란다. 한 손 원터치 운빨 수집 RPG.">
+<title>운의 정원</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23120a35'/%3E%3Cpath d='M32 10l5.2 15.8L53 32l-15.8 5.2L32 54l-5.2-16.8L11 32l15.8-6.2z' fill='%23ffd479'/%3E%3C/svg%3E">
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div class="stagebadge"><b>1-1</b><span>새벽 정원</span></div>
+    <div class="hpwrap">
+      <div class="hpbar"><i></i><u></u><div class="hptext">100 / 100</div></div>
+    </div>
+    <div class="goldbox">✦ <b>26</b><small></small></div>
+    <button class="iconbtn" id="soundHud" aria-label="소리">🔊</button>
+  </header>
+
+  <div id="field">
+    <canvas id="cv"></canvas>
+    <div id="bossbar"><div class="bn"><span>BOSS</span><span></span></div><div class="bb"><i></i></div></div>
+    <div id="banner"><b></b><span></span></div>
+    <div id="frenzyTag">만 개  ·  FULL BLOOM</div>
+    <div id="vignette"></div>
+    <div id="flash"></div>
+  </div>
+
+  <div id="roster"></div>
+
+  <div id="deck">
+    <div id="luck"><i></i><span>운명 게이지</span><b>0%</b></div>
+    <div id="dock">
+      <button class="mini" id="autoBtn">자동<small>OFF</small></button>
+      <button id="summonBtn" aria-label="씨앗 피우기">
+        <span class="halo"></span>
+        <span class="ring"></span>
+        <span class="ring2"></span>
+        <span class="core"><b>피운다</b><small>✦ 4</small></span>
+      </button>
+      <button class="mini" id="infoBtn">확률<br><small>도감</small></button>
+    </div>
+  </div>
+</div>
+
+<div id="cutin"></div>
+
+<div id="title" class="screen">
+  <button class="soundtoggle" id="soundBtn" aria-label="소리">🔊</button>
+  <div class="shade"></div>
+  <div class="inner">
+    <div class="kicker">LUCK GARDEN · 원터치 운빨 RPG</div>
+    <h1 class="title">운의 <em>정원</em></h1>
+    <div class="tagline">누를 때마다, 기적이 자란다.</div>
+    <div class="meta">
+      <span class="chip">이동 없음 · 버튼 하나</span>
+      <span class="chip">자동 전투</span>
+      <span class="chip">전설 · 기적 소환</span>
+    </div>
+    <button class="bigstart" id="startBtn">씨앗 피우기<small>운명을 심는다</small></button>
+    <div class="recordline" id="recordLine">첫 씨앗을 심어보세요 · 이동 없이 버튼 하나</div>
+  </div>
+</div>
+
+<div id="modal" class="hidden"><div class="sheet"></div></div>
+<div id="toasts"></div>
+<div id="tip" class="hide"></div>
+
+<script>
+/*__ENGINE__*/
+</script>
+<script>
+/*__AUDIO__*/
+</script>
+<script>
+/*__UI__*/
+</script>
+</body>
+</html>
