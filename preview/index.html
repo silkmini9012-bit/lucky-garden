@@ -54,13 +54,13 @@ body{overflow:hidden}
 #flash{position:absolute;inset:0;pointer-events:none;opacity:0;background:#fff;mix-blend-mode:screen}
 #vig{position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(120% 80% at 50% 45%,transparent 55%,rgba(4,2,12,.55) 100%)}
-#buffTag{position:absolute;left:10px;top:8px;display:flex;align-items:center;gap:6px;
+#buffTag{position:absolute;left:10px;bottom:10px;display:flex;align-items:center;gap:6px;
   padding:5px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.2px;
   background:rgba(10,6,26,.82);border:1px solid rgba(255,255,255,.16);color:#fff;
   box-shadow:0 4px 18px rgba(0,0,0,.45);max-width:70%}
-#buffTag b{font-size:11px;padding:1px 6px;border-radius:6px;background:#fff;color:#120b26}
+#buffTag b{font-size:10px;padding:1px 6px;border-radius:6px;background:#fff;color:#120b26}
 #buffTag small{color:#cfc6f5;font-weight:600;font-size:10px;opacity:.9}
-#bossWrap{position:absolute;left:12px;right:12px;top:6px;z-index:5}
+#bossWrap{position:absolute;left:12px;right:12px;top:4px;z-index:5}
 .bname{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;font-weight:800;color:#ffc9e2;text-shadow:0 0 10px rgba(255,95,168,.8);margin-bottom:3px}
 .bbar{height:9px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;border:1px solid rgba(255,255,255,.16)}
 .bbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff2f6e,#ff5fa8,#ffb1d4);box-shadow:0 0 12px rgba(255,95,168,.9);transition:width .12s linear}
@@ -78,6 +78,11 @@ body{overflow:hidden}
   background:rgba(8,4,20,.92);border:1px solid rgba(255,255,255,.18);font-size:12px;font-weight:800;color:#fff;
   z-index:8;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 #tip.hide{display:none}
+
+#remain{position:absolute;right:10px;top:6px;display:flex;align-items:center;gap:5px;font-size:10px;font-weight:800;
+  color:#ffd2e2;background:rgba(30,8,26,.72);border:1px solid rgba(255,95,168,.35);padding:3px 8px;border-radius:999px;z-index:4}
+#remain b{font-size:12px;color:#fff;font-variant-numeric:tabular-nums}
+#remain.hide{display:none}
 
 /* ---------- PANEL ---------- */
 #panel{position:relative;z-index:20;flex:0 0 auto;padding:7px 12px calc(9px + env(safe-area-inset-bottom));
@@ -143,9 +148,9 @@ body{overflow:hidden}
 /* ---------- TUTORIAL ---------- */
 #tut{position:fixed;inset:0;z-index:60;pointer-events:none;max-width:520px;margin:0 auto}
 #tut.hide{display:none}
-#tut .bubble{position:absolute;max-width:250px;background:linear-gradient(180deg,#fff8e6,#ffe9b8);color:#2a1a05;
+#tut .bubble{position:absolute;max-width:232px;background:linear-gradient(180deg,#fff8e6,#ffe9b8);color:#2a1a05;
   padding:11px 13px 9px;border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.55),0 0 0 2px rgba(255,207,106,.9);
-  font-size:13px;font-weight:800;line-height:1.45;pointer-events:auto;transform:translate(-50%,-100%)}
+  font-size:12px;font-weight:800;line-height:1.45;pointer-events:auto;transform:translate(-50%,-100%)}
 #tut .bubble p{margin:0 0 7px}
 #tut .bubble p b{color:#b3471a}
 #tut #tutSkip{border:none;background:rgba(42,26,5,.12);color:#6a4a1a;font-family:inherit;font-size:11px;font-weight:800;
@@ -160,7 +165,7 @@ body{overflow:hidden}
 /* ---------- SCREENS ---------- */
 .screen{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;
   padding:26px 22px calc(26px + env(safe-area-inset-bottom));text-align:center;
-  background:radial-gradient(120% 90% at 50% 0%,rgba(60,32,140,.75),rgba(5,3,15,.94) 60%,#05030f 100%);
+  background:radial-gradient(120% 90% at 50% 0%,rgba(60,32,140,.45),rgba(5,3,15,.82) 55%,rgba(5,3,15,.96) 100%);
   backdrop-filter:blur(3px)}
 .screen.hide{display:none}
 #title .tglow{position:absolute;width:340px;height:340px;border-radius:50%;top:6%;left:50%;transform:translateX(-50%);
@@ -226,6 +231,7 @@ h1 em{font-style:normal;background:linear-gradient(180deg,#d9f6ff,#6fe6ff 60%,#4
 
   <div id="fieldWrap">
     <canvas id="cv"></canvas>
+    <div id="remain"><span>남은 재앙</span> <b>0</b></div>
     <div id="buffTag" class="hide"></div>
     <div id="bossWrap" class="hide">
       <div class="bname"><b id="bossName">정원을 삼키는 자</b><span id="bossHpTxt"></span></div>
@@ -349,17 +355,17 @@ var LuckRPG = (function () {
   ];
 
   var ENEMY_KINDS = {
-    mote: { name: '재앙 티끌', hp: 1.0, spd: 0.075, dmg: 1.0, r: 0.035, color: '#a06bff' },
-    hound: { name: '가시 사냥개', hp: 0.72, spd: 0.105, dmg: 0.85, r: 0.033, color: '#ff6b8b' },
-    brute: { name: '썩은 거인', hp: 2.6, spd: 0.050, dmg: 1.8, r: 0.055, color: '#7a5cff' },
-    wisp: { name: '저주불꽃', hp: 0.85, spd: 0.065, dmg: 1.15, r: 0.036, color: '#ff9f5c' },
-    elite: { name: '재앙 결정', hp: 4.6, spd: 0.055, dmg: 1.6, r: 0.058, color: '#ffd36b' }
+    mote: { name: '재앙 티끌', hp: 1.0, spd: 0.075, dmg: 1.0, r: 0.046, color: '#a06bff' },
+    hound: { name: '가시 사냥개', hp: 0.72, spd: 0.105, dmg: 0.85, r: 0.044, color: '#ff6b8b' },
+    brute: { name: '썩은 거인', hp: 2.6, spd: 0.050, dmg: 1.8, r: 0.072, color: '#7a5cff' },
+    wisp: { name: '저주불꽃', hp: 0.85, spd: 0.065, dmg: 1.15, r: 0.046, color: '#ff9f5c' },
+    elite: { name: '재앙 결정', hp: 4.6, spd: 0.055, dmg: 1.6, r: 0.074, color: '#ffd36b' }
   };
 
   var BOSSES = [
-    { name: '정원을 삼키는 자', color: '#b07cff', r: 0.115, eyes: 5 },
-    { name: '서리 군주', color: '#8ff0ff', r: 0.115, eyes: 3 },
-    { name: '검은 태양', color: '#ff5fa8', r: 0.125, eyes: 7 }
+    { name: '정원을 삼키는 자', color: '#b07cff', r: 0.135, eyes: 5 },
+    { name: '서리 군주', color: '#8ff0ff', r: 0.135, eyes: 3 },
+    { name: '검은 태양', color: '#ff5fa8', r: 0.145, eyes: 7 }
   ];
 
   function mulberry32(a) {
@@ -1462,6 +1468,7 @@ var Sfx = (function () {
     ui.star = $('#starTxt');
     ui.cost = $('#costTxt');
     ui.buff = $('#buffTag');
+    ui.remain = $('#remain');
     ui.bossWrap = $('#bossWrap');
     ui.bossName = $('#bossName');
     ui.bossFill = $('#bossFill');
@@ -1529,7 +1536,7 @@ var Sfx = (function () {
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     cv.style.width = w + 'px'; cv.style.height = h + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    UR = Math.max(18, Math.min(w * 0.075, h * 0.085));
+    UR = Math.max(20, Math.min(w * 0.082, h * 0.092));
     buildDecor();
     drawOnce();
   }
@@ -2039,6 +2046,7 @@ var Sfx = (function () {
     if (!tutTarget) return;
     var r;
     if (tutTarget.el) r = tutTarget.el.getBoundingClientRect();
+    else if (tutTarget.getBoundingClientRect) r = tutTarget.getBoundingClientRect();
     else r = { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
     var cx, cy;
     if (tutTarget.fx !== undefined) {
@@ -2055,8 +2063,10 @@ var Sfx = (function () {
     var bw = 250, bh = 90;
     var left = Math.min(window.innerWidth - bw / 2 - 10, Math.max(bw / 2 + 10, cx));
     var top = cy - 52;
-    if (top - bh < 60 && r.bottom) { top = Math.min(window.innerHeight - 140, r.bottom + bh + 16); b.style.transform = 'translate(-50%,0)'; }
-    else b.style.transform = 'translate(-50%,-100%)';
+    if (top - bh < 70 && r.bottom) {
+      top = Math.min(window.innerHeight - 150, r.bottom + 14);
+      b.style.transform = 'translate(-50%,0)';
+    } else b.style.transform = 'translate(-50%,-100%)';
     b.style.left = left + 'px';
     b.style.top = top + 'px';
   }
@@ -2089,6 +2099,10 @@ var Sfx = (function () {
       ui.bossFill.style.width = Math.max(0, game.boss.hp / game.boss.maxHp * 100) + '%';
       ui.bossHpTxt.textContent = Math.ceil(game.boss.hp) + ' / ' + Math.ceil(game.boss.maxHp);
     } else ui.bossWrap.classList.add('hide');
+
+    var left = game.spawnLeft + game.enemies.length;
+    ui.remain.querySelector('b').textContent = left;
+    ui.remain.classList.toggle('hide', !!game.boss || game.phase !== 'battle');
 
     // buttons
     var ready = game.mythicReady();
@@ -2284,8 +2298,8 @@ var Sfx = (function () {
     var px0 = X(L.LAYOUT.colX[0]) - cw / 2, py0 = Y(L.LAYOUT.rowY[0]) - ch / 2;
     var pw = X(L.LAYOUT.colX[3]) - X(L.LAYOUT.colX[0]) + cw, ph = Y(L.LAYOUT.rowY[2]) - Y(L.LAYOUT.rowY[0]) + ch;
     var g = ctx.createLinearGradient(0, py0, 0, py0 + ph);
-    g.addColorStop(0, 'rgba(70,50,150,.20)');
-    g.addColorStop(1, 'rgba(30,20,70,.35)');
+    g.addColorStop(0, 'rgba(84,60,170,.30)');
+    g.addColorStop(1, 'rgba(34,22,80,.45)');
     ctx.fillStyle = g;
     roundRect(px0 - 7, py0 - 7, pw + 14, ph + 14, 18);
     ctx.fill();
@@ -2310,12 +2324,12 @@ var Sfx = (function () {
       var isPair = u2 && !u2.mythic && u2.grade < 5 && pairs[u2.type + ':' + u2.grade] >= 2;
       var isTarget = drag && drag.moved && cellAt(drag.x, drag.y) === i;
       roundRect(x, y, cw, ch, 11);
-      ctx.fillStyle = u2 ? 'rgba(30,22,70,.55)' : 'rgba(120,110,220,.07)';
+      ctx.fillStyle = u2 ? 'rgba(44,30,92,.62)' : 'rgba(126,112,226,.13)';
       ctx.fill();
       ctx.lineWidth = isTarget ? 2.4 : 1.2;
       ctx.strokeStyle = isTarget ? 'rgba(140,255,200,.9)'
         : isPair ? 'rgba(255,207,106,' + (0.55 + Math.sin(t * 5 + i) * 0.3) + ')'
-          : u2 ? 'rgba(190,175,255,.35)' : 'rgba(150,130,255,.16)';
+          : u2 ? 'rgba(200,188,255,.5)' : 'rgba(160,140,255,.3)';
       roundRect(x, y, cw, ch, 11);
       ctx.stroke();
       if (isPair && !u2) { }
@@ -2335,7 +2349,7 @@ var Sfx = (function () {
 
   function drawTree(t, demo) {
     var x = X(L.LAYOUT.treeX), y = Y(L.LAYOUT.treeY);
-    var s = view.w * 0.19;
+    var s = view.w * 0.225;
     var hpPct = game ? Math.max(0, game.tree / game.treeMax) : 1;
     ctx.save();
     ctx.translate(x, y);
@@ -2754,6 +2768,10 @@ var Sfx = (function () {
       var r = e.r * view.w * (1 + Math.sin(t * 3 + e.wob) * 0.03);
       ctx.save();
       ctx.translate(x, y);
+      var eg = glowSprite(e.color);
+      ctx.globalAlpha = e.boss ? 0.75 : 0.45;
+      ctx.drawImage(eg, -r * 2.1, -r * 2.1, r * 4.2, r * 4.2);
+      ctx.globalAlpha = 1;
       if (e.boss) drawBoss(e, r, t);
       else drawMonster(e, r, t);
       // flash

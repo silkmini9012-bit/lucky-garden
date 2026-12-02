@@ -59,17 +59,17 @@ var LuckRPG = (function () {
   ];
 
   var ENEMY_KINDS = {
-    mote: { name: '재앙 티끌', hp: 1.0, spd: 0.075, dmg: 1.0, r: 0.035, color: '#a06bff' },
-    hound: { name: '가시 사냥개', hp: 0.72, spd: 0.105, dmg: 0.85, r: 0.033, color: '#ff6b8b' },
-    brute: { name: '썩은 거인', hp: 2.6, spd: 0.050, dmg: 1.8, r: 0.055, color: '#7a5cff' },
-    wisp: { name: '저주불꽃', hp: 0.85, spd: 0.065, dmg: 1.15, r: 0.036, color: '#ff9f5c' },
-    elite: { name: '재앙 결정', hp: 4.6, spd: 0.055, dmg: 1.6, r: 0.058, color: '#ffd36b' }
+    mote: { name: '재앙 티끌', hp: 1.0, spd: 0.075, dmg: 1.0, r: 0.046, color: '#a06bff' },
+    hound: { name: '가시 사냥개', hp: 0.72, spd: 0.105, dmg: 0.85, r: 0.044, color: '#ff6b8b' },
+    brute: { name: '썩은 거인', hp: 2.6, spd: 0.050, dmg: 1.8, r: 0.072, color: '#7a5cff' },
+    wisp: { name: '저주불꽃', hp: 0.85, spd: 0.065, dmg: 1.15, r: 0.046, color: '#ff9f5c' },
+    elite: { name: '재앙 결정', hp: 4.6, spd: 0.055, dmg: 1.6, r: 0.074, color: '#ffd36b' }
   };
 
   var BOSSES = [
-    { name: '정원을 삼키는 자', color: '#b07cff', r: 0.115, eyes: 5 },
-    { name: '서리 군주', color: '#8ff0ff', r: 0.115, eyes: 3 },
-    { name: '검은 태양', color: '#ff5fa8', r: 0.125, eyes: 7 }
+    { name: '정원을 삼키는 자', color: '#b07cff', r: 0.135, eyes: 5 },
+    { name: '서리 군주', color: '#8ff0ff', r: 0.135, eyes: 3 },
+    { name: '검은 태양', color: '#ff5fa8', r: 0.145, eyes: 7 }
   ];
 
   function mulberry32(a) {

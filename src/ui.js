@@ -54,6 +54,7 @@
     ui.star = $('#starTxt');
     ui.cost = $('#costTxt');
     ui.buff = $('#buffTag');
+    ui.remain = $('#remain');
     ui.bossWrap = $('#bossWrap');
     ui.bossName = $('#bossName');
     ui.bossFill = $('#bossFill');
@@ -121,7 +122,7 @@
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     cv.style.width = w + 'px'; cv.style.height = h + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    UR = Math.max(18, Math.min(w * 0.075, h * 0.085));
+    UR = Math.max(20, Math.min(w * 0.082, h * 0.092));
     buildDecor();
     drawOnce();
   }
@@ -631,6 +632,7 @@
     if (!tutTarget) return;
     var r;
     if (tutTarget.el) r = tutTarget.el.getBoundingClientRect();
+    else if (tutTarget.getBoundingClientRect) r = tutTarget.getBoundingClientRect();
     else r = { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
     var cx, cy;
     if (tutTarget.fx !== undefined) {
@@ -647,8 +649,10 @@
     var bw = 250, bh = 90;
     var left = Math.min(window.innerWidth - bw / 2 - 10, Math.max(bw / 2 + 10, cx));
     var top = cy - 52;
-    if (top - bh < 60 && r.bottom) { top = Math.min(window.innerHeight - 140, r.bottom + bh + 16); b.style.transform = 'translate(-50%,0)'; }
-    else b.style.transform = 'translate(-50%,-100%)';
+    if (top - bh < 70 && r.bottom) {
+      top = Math.min(window.innerHeight - 150, r.bottom + 14);
+      b.style.transform = 'translate(-50%,0)';
+    } else b.style.transform = 'translate(-50%,-100%)';
     b.style.left = left + 'px';
     b.style.top = top + 'px';
   }
@@ -681,6 +685,10 @@
       ui.bossFill.style.width = Math.max(0, game.boss.hp / game.boss.maxHp * 100) + '%';
       ui.bossHpTxt.textContent = Math.ceil(game.boss.hp) + ' / ' + Math.ceil(game.boss.maxHp);
     } else ui.bossWrap.classList.add('hide');
+
+    var left = game.spawnLeft + game.enemies.length;
+    ui.remain.querySelector('b').textContent = left;
+    ui.remain.classList.toggle('hide', !!game.boss || game.phase !== 'battle');
 
     // buttons
     var ready = game.mythicReady();
@@ -876,8 +884,8 @@
     var px0 = X(L.LAYOUT.colX[0]) - cw / 2, py0 = Y(L.LAYOUT.rowY[0]) - ch / 2;
     var pw = X(L.LAYOUT.colX[3]) - X(L.LAYOUT.colX[0]) + cw, ph = Y(L.LAYOUT.rowY[2]) - Y(L.LAYOUT.rowY[0]) + ch;
     var g = ctx.createLinearGradient(0, py0, 0, py0 + ph);
-    g.addColorStop(0, 'rgba(70,50,150,.20)');
-    g.addColorStop(1, 'rgba(30,20,70,.35)');
+    g.addColorStop(0, 'rgba(84,60,170,.30)');
+    g.addColorStop(1, 'rgba(34,22,80,.45)');
     ctx.fillStyle = g;
     roundRect(px0 - 7, py0 - 7, pw + 14, ph + 14, 18);
     ctx.fill();
@@ -902,12 +910,12 @@
       var isPair = u2 && !u2.mythic && u2.grade < 5 && pairs[u2.type + ':' + u2.grade] >= 2;
       var isTarget = drag && drag.moved && cellAt(drag.x, drag.y) === i;
       roundRect(x, y, cw, ch, 11);
-      ctx.fillStyle = u2 ? 'rgba(30,22,70,.55)' : 'rgba(120,110,220,.07)';
+      ctx.fillStyle = u2 ? 'rgba(44,30,92,.62)' : 'rgba(126,112,226,.13)';
       ctx.fill();
       ctx.lineWidth = isTarget ? 2.4 : 1.2;
       ctx.strokeStyle = isTarget ? 'rgba(140,255,200,.9)'
         : isPair ? 'rgba(255,207,106,' + (0.55 + Math.sin(t * 5 + i) * 0.3) + ')'
-          : u2 ? 'rgba(190,175,255,.35)' : 'rgba(150,130,255,.16)';
+          : u2 ? 'rgba(200,188,255,.5)' : 'rgba(160,140,255,.3)';
       roundRect(x, y, cw, ch, 11);
       ctx.stroke();
       if (isPair && !u2) { }
@@ -927,7 +935,7 @@
 
   function drawTree(t, demo) {
     var x = X(L.LAYOUT.treeX), y = Y(L.LAYOUT.treeY);
-    var s = view.w * 0.19;
+    var s = view.w * 0.225;
     var hpPct = game ? Math.max(0, game.tree / game.treeMax) : 1;
     ctx.save();
     ctx.translate(x, y);
@@ -1346,6 +1354,10 @@
       var r = e.r * view.w * (1 + Math.sin(t * 3 + e.wob) * 0.03);
       ctx.save();
       ctx.translate(x, y);
+      var eg = glowSprite(e.color);
+      ctx.globalAlpha = e.boss ? 0.75 : 0.45;
+      ctx.drawImage(eg, -r * 2.1, -r * 2.1, r * 4.2, r * 4.2);
+      ctx.globalAlpha = 1;
       if (e.boss) drawBoss(e, r, t);
       else drawMonster(e, r, t);
       // flash
