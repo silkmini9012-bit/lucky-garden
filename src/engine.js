@@ -46,7 +46,7 @@ var LuckRPG = (function () {
     { id: 'heart', name: '생명의 뿌리', icon: '🌳', desc: '나무 최대 생명력 +35%', tag: '수호' },
     { id: 'merge', name: '융합의 정원사', icon: '🧑‍🌾', desc: '중복 피울 때 20% 확률로 꽃잎 +2', tag: '성장' },
     { id: 'scale', name: '광기의 온실', icon: '⚖️', desc: '씨앗 도박 대박 2배, 재앙도 2배', tag: '도박' },
-    { id: 'fang', name: '탐욕의 꽃', icon: '🌺', desc: '별가루 획득 +30%', tag: '경제' },
+    { id: 'fang', name: '탐욕의 꽃', icon: '🌺', desc: '별가루 +30%, 모든 정령 공격 +6%', tag: '경제' },
     { id: 'sand', name: '시간의 이슬', icon: '⏳', desc: '정령 공격 속도 +15%', tag: '전투' },
     { id: 'frost', name: '서리 덩굴', icon: '❄️', desc: '재앙 이동 속도 -20%', tag: '전투' },
     { id: 'ember', name: '불씨 꽃', icon: '🔥', desc: '공격 시 15% 확률로 폭발', tag: '전투' },
@@ -55,7 +55,7 @@ var LuckRPG = (function () {
     { id: 'greed', name: '풍요의 항아리', icon: '🏺', desc: '웨이브마다 별가루 +20', tag: '경제' },
     { id: 'flame', name: '개화의 불꽃', icon: '💥', desc: '개화할 때마다 모든 정령 공격 +8%', tag: '성장' },
     { id: 'thread', name: '운명의 덩굴', icon: '🌿', desc: '8회마다 공짜로 피움', tag: '행운' },
-    { id: 'drain', name: '흡수의 뿌리', icon: '🌑', desc: '재앙 처치 시 나무 1 회복', tag: '수호' },
+    { id: 'drain', name: '흡수의 뿌리', icon: '🌑', desc: '재앙 처치 시 나무 3% 회복', tag: '수호' },
     { id: 'twin', name: '쌍둥이 꽃', icon: '🌷', desc: '피울 때 15% 확률로 한 번 더', tag: '행운' },
     { id: 'frenzy', name: '만개의 심장', icon: '🌀', desc: '만개 지속 +50%', tag: '행운' },
     { id: 'dawn', name: '여명의 이슬', icon: '🌅', desc: '웨이브 시작 시 나무 6 회복', tag: '수호' },
@@ -704,7 +704,7 @@ var LuckRPG = (function () {
     var gold = Math.round((2.2 + this.stage * 0.55) * this.mods.goldMult * (e.boss ? 12 : e.elite ? 2.2 : 1));
     this.gold += gold;
     this.stats.gold += gold;
-    if (this.mods.drain) this.heal(this.mods.drain);
+    if (this.mods.drain) this.heal(this.coreMax * 0.03);
     this.log('kill', { x: e.x, y: e.y, color: e.color, gold: gold, boss: !!e.boss, big: e.boss || e.elite });
     if (e.boss) {
       this.boss = null;
@@ -794,7 +794,7 @@ var LuckRPG = (function () {
       case 'heart': this.coreMax = Math.round(this.coreMax * 1.35); this.heal(this.coreMax); break;
       case 'merge': m.doubleStar += 0.2; break;
       case 'scale': this.weighLucky = true; break;
-      case 'fang': m.goldMult *= 1.3; break;
+      case 'fang': m.goldMult *= 1.3; m.atkMult *= 1.06; break;
       case 'sand': m.speedMult *= 1.15; break;
       case 'frost': m.stall += 0.2; break;
       case 'ember': m.ember = 1; break;
