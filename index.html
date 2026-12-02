@@ -1908,7 +1908,7 @@ var Sfx = (function () {
       '<b style="color:#ffd479">기적의 씨앗 ' + meta.lucky + '개</b> · <b style="color:#ff8aa8">재앙의 씨앗 ' + meta.curse + '개</b>' +
       (game.stageDef().gim === 'curse' ? '<br>저주받은 밤 — 보상도 재앙도 두 배' : '') + '</div><div class="seedrow">';
     for (var i = 0; i < 3; i++) html += '<button class="seed" data-seed="' + i + '">🌰<span>심기</span></button>';
-    html += '</div><button class="safe" id="safeBtn">이번엔 심지 않기 · +12 ✦</button>';
+    html += '</div><button class="safe" id="safeBtn">이번엔 심지 않기 · +14 ✦</button>';
     openModal('weigh', html);
     var seeds = ui.sheet.querySelectorAll('[data-seed]');
     for (var k = 0; k < seeds.length; k++) {
