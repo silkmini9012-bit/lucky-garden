@@ -1308,7 +1308,7 @@ var Sfx = (function () {
     tap: function () { tone(520, 0.05, 'triangle', 0.10, 700); },
     summon: function (r) {
       if (r >= 4) { API.variant(); return; }
-      if (r === 3) { API.legend(); return; }
+      if (r === 3) { API.legendary(); return; }
       noise(0.16, 0.08, 900, 1.4, 'bandpass', 0, 2400);
       tone(300 + r * 120, 0.12, 'sine', 0.10, 600 + r * 180);
       if (r === 2) { tone(880, 0.22, 'triangle', 0.08, 1100, 0.05); tone(1320, 0.3, 'sine', 0.05, 1500, 0.1); }
@@ -1378,7 +1378,8 @@ var Sfx = (function () {
       tone(220, 0.9, 'sine', 0.08, 110, 0.15);
       noise(0.7, 0.06, 800, 1, 'lowpass', 0.1, 100);
     },
-    error: function () { tone(180, 0.1, 'square', 0.05, 140); }
+    error: function () { tone(180, 0.1, 'square', 0.05, 140); },
+    legend: function () { API.legendary(); }
   };
   return API;
 })();
