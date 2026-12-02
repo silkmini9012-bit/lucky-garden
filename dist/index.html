@@ -425,8 +425,8 @@ var LuckRPG = (function () {
     this.graceUsed = false;
     this.time = 0;
     this.phaseT = 0;
-    this.coreMax = 100;
-    this.coreHp = 100;
+    this.coreMax = 115;
+    this.coreHp = 115;
     this.shield = 0;
     this.gold = 26;
     this.board = [null, null, null, null, null, null, null, null];
@@ -509,13 +509,14 @@ var LuckRPG = (function () {
     var diff = Math.pow(1.73, st);
     if (endless) diff = Math.pow(1.73, 6) * Math.pow(1.09, Math.floor(this.wave / 5));
     var wmult = [1.0, 1.55, 2.2, 3.0, 1.0][waveNo];
-    this.hpBase = 72 * diff * wmult * (st === 0 ? 0.55 : 1) * (st === 5 ? 0.84 : 1);
-    this.dmgBase = (7 + st * 2.6) * (1 + (endless ? Math.floor(this.wave / 5) * 0.3 : 0));
+    this.hpBase = 68 * diff * wmult * (st === 0 ? 0.55 : 1) * (st === 5 ? 0.84 : 1);
+    this.dmgBase = (7 + st * 2.15) * (1 + (endless ? Math.floor(this.wave / 5) * 0.3 : 0));
 
     var count = [8, 10, 10, 13, 0][waveNo] + Math.min(6, Math.floor(st * 0.8));
     if (isBoss) count = 0;
     this.spawnLeft = count;
-    this.spawnGap = Math.max(0.38, 0.82 - st * 0.045);
+    this.spawnGap = Math.max(0.36, 0.76 - st * 0.04);
+    if (!isBoss && count > 0 && !this.awaitFirst) { this.spawnEnemy(); this.spawnLeft--; }
 
     if (isBoss) {
       this.spawnBoss(waveNo);
@@ -536,7 +537,7 @@ var LuckRPG = (function () {
   Game.prototype.spawnBoss = function (waveNo) {
     var b = BOSSES[Math.min(this.stage, BOSSES.length - 1)] || BOSSES[0];
     var mult = waveNo === 4 ? 1 : 1;
-    var hp = this.hpBase * (16 + this.stage * 1.5) * mult * (this.stage === 5 ? 0.74 : 1);
+    var hp = this.hpBase * (13 + this.stage * 1.1) * mult * (this.stage === 5 ? 0.74 : 1);
     if (this.stageDef().gim === 'dark') hp *= 1.25;
     var boss = {
       kind: 'boss', x: 92, y: 50, hp: hp, maxHp: hp, spd: 3.6, dmg: this.dmgBase * 2.2 * (this.stage === 5 ? 0.88 : 1),
