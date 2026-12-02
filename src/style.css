@@ -60,7 +60,7 @@ body{overflow:hidden}
 #banner span{display:block;margin-top:2px;font-size:13px;font-weight:800;color:#ffe0a6;letter-spacing:1px}
 #banner.hide{display:none}
 @keyframes bannerIn{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
-#combo{position:absolute;right:12px;top:44%;font-size:13px;font-weight:800;color:#fff;padding:4px 10px;border-radius:10px;
+#combo{position:absolute;right:10px;bottom:10px;font-size:13px;font-weight:800;color:#fff;padding:4px 10px;border-radius:10px;
   background:linear-gradient(180deg,rgba(255,95,168,.95),rgba(160,40,110,.95));box-shadow:0 6px 22px rgba(255,95,168,.5);z-index:6}
 #combo b{font-size:17px;font-family:"Black Han Sans",sans-serif}
 #combo.hide{display:none}
@@ -155,7 +155,7 @@ body{overflow:hidden}
 /* ---------- SCREENS ---------- */
 .screen{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;
   padding:26px 22px calc(26px + env(safe-area-inset-bottom));text-align:center;
-  background:radial-gradient(120% 90% at 50% 0%,rgba(60,32,140,.45),rgba(5,3,15,.82) 55%,rgba(5,3,15,.96) 100%);
+  background:linear-gradient(180deg,rgba(6,3,18,.92) 0%,rgba(6,3,18,.55) 26%,rgba(6,3,18,.2) 50%,rgba(6,3,18,.72) 74%,rgba(5,3,15,.97) 100%);
   backdrop-filter:blur(3px)}
 .screen.hide{display:none}
 #title .tglow{position:absolute;width:340px;height:340px;border-radius:50%;top:6%;left:50%;transform:translateX(-50%);
