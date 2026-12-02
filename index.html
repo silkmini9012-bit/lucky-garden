@@ -425,8 +425,8 @@ var LuckRPG = (function () {
     this.graceUsed = false;
     this.time = 0;
     this.phaseT = 0;
-    this.coreMax = 125;
-    this.coreHp = 125;
+    this.coreMax = 150;
+    this.coreHp = 150;
     this.shield = 0;
     this.gold = 26;
     this.board = [null, null, null, null, null, null, null, null];
@@ -510,7 +510,7 @@ var LuckRPG = (function () {
     if (endless) diff = Math.pow(1.73, 6) * Math.pow(1.09, Math.floor(this.wave / 5));
     var wmult = [1.0, 1.55, 2.2, 3.0, 1.0][waveNo];
     this.hpBase = 49 * diff * wmult * (st === 0 ? 0.55 : 1) * (st === 5 ? 0.84 : 1);
-    this.dmgBase = (7 + st * 2.15) * (1 + (endless ? Math.floor(this.wave / 5) * 0.3 : 0));
+    this.dmgBase = (6 + st * 1.9) * (1 + (endless ? Math.floor(this.wave / 5) * 0.3 : 0));
 
     var count = [11, 13, 13, 17, 0][waveNo] + Math.min(7, Math.floor(st * 0.9));
     if (isBoss) count = 0;
@@ -565,7 +565,7 @@ var LuckRPG = (function () {
     if (kind === 'elite') hp *= 3.2;
     var y = 16 + this.rng() * 68;
     var e = {
-      kind: kind, x: 90 + this.rng() * 8, y: y, hp: hp, maxHp: hp,
+      kind: kind, x: 78 + this.rng() * 8, y: y, hp: hp, maxHp: hp,
       spd: k.spd * 1.15 * (0.9 + this.rng() * 0.2) * (this.stageDef().gim === 'frost' ? 0.78 : 1) * (1 - this.mods.stall),
       dmg: this.dmgBase * k.dmg, r: k.r, color: k.color, elite: !!k.elite, ranged: !!k.ranged,
       t: this.rng() * 3, atkCd: 1.1 + this.rng() * 0.5, slowT: 0, flash: 0, hitT: 0
