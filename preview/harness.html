@@ -9,13 +9,14 @@
 <div class="row">
   <div>
     <div style="margin-bottom:5px">390 x <span id="hh">780</span> · 운의 정원 v2</div>
-    <iframe id="f" src="index.html" width="390" height="780"></iframe>
+    <iframe id="f" width="390" height="780"></iframe>
   </div>
 </div>
 <script>
   var h = Math.max(600, Math.min(844, window.innerHeight - 34));
   var f = document.getElementById('f');
   f.height = h; f.style.height = h + 'px';
+  f.src = 'index.html?v=' + Date.now();
   document.getElementById('hh').textContent = h;
 </script>
 </body></html>
