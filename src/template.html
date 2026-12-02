@@ -19,6 +19,7 @@
       <div class="res">
         <span class="chip gold"><i></i><b id="goldTxt">32</b></span>
         <span class="chip star"><i></i><b id="starTxt">3</b></span>
+        <button id="infoBtn" class="iconbtn" aria-label="도감">?</button>
         <button id="soundBtn" class="iconbtn" aria-label="소리 켜기/끄기"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9h3l5-4v14l-5-4H4z" fill="currentColor"/><path class="sndwave" d="M16 8.5a5 5 0 010 7" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></button>
       </div>
     </div>
@@ -94,6 +95,15 @@
     <div class="statgrid" id="overStats"></div>
     <button id="againBtn"><b>다시 도전</b><small>운명은 다시 자란다</small></button>
     <button id="endlessBtn" class="ghost hide">무한 모드</button>
+  </div>
+</div>
+
+<div id="info" class="screen hide">
+  <div class="inner infoInner">
+    <div class="kicker">CODEX · 정령 도감</div>
+    <h1 style="font-size:34px">운의 <em>정원</em></h1>
+    <div id="infoBody" class="infoBody"></div>
+    <button id="infoClose" class="ghost">닫기</button>
   </div>
 </div>
 

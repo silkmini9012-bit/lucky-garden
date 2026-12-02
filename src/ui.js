@@ -67,6 +67,7 @@
     ui.title = $('#title');
     ui.over = $('#over');
     ui.fusion = $('#fusion');
+    ui.info = $('#info');
     ui.tut = $('#tut');
     ui.toasts = $('#toasts');
 
@@ -97,6 +98,8 @@
       toast('별빛 +4 — 신화는 다음 기회에', 'cyan');
       Sfx.tap();
     });
+    $('#infoBtn').addEventListener('click', showInfo);
+    $('#infoClose').addEventListener('click', function () { ui.info.classList.add('hide'); });
     $('#soundBtn').addEventListener('click', toggleSound);
     $('#tutSkip').addEventListener('click', function () { if (game) game.tut.done = true; hideTut(); });
 
@@ -316,6 +319,37 @@
       var u = game.board[from];
       if (u) showUnitTip(u, from);
     }
+  }
+
+  function showInfo() {
+    var body = $('#infoBody');
+    var html = '<div class="infoSec">정령 6종 · 같은 정령을 합치면 성급이 오른다</div>';
+    for (var i = 0; i < L.UNITS.length; i++) {
+      var u = L.UNITS[i];
+      html += '<div class="infoRow"><span class="dot" style="color:' + u.color + ';background:' + u.color + '"></span>'
+        + '<div><b>' + u.name + '<i>' + u.role + '</i></b><small>' + u.desc + '</small></div></div>';
+    }
+    html += '<div class="infoSec">신화 합체 · 3성 셋을 모으면 버튼이 열린다</div>';
+    for (var m = 0; m < L.MYTHICS.length; m++) {
+      var r = L.MYTHICS[m];
+      html += '<div class="infoRow"><span class="dot" style="color:' + r.color + ';background:' + r.color + '"></span>'
+        + '<div><b>' + r.name + '<i>' + r.desc + '</i></b><div class="recipe">';
+      for (var n = 0; n < r.need.length; n++) {
+        var un = L.UNITS[game ? game.typeIndex(r.need[n]) : 0];
+        html += '<span>' + (un ? un.name : r.need[n]) + ' 3성</span>';
+      }
+      html += '</div></div></div>';
+    }
+    html += '<div class="infoSec">규칙</div>';
+    html += '<div class="infoRow"><span class="dot" style="color:#ffd166;background:#ffd166"></span><div><b>합성</b><small>같은 정령 3마리가 모이면 자동 합성. 끌어다 붙이면 2마리로도 합쳐진다. 다른 정령끼리는 자리만 바뀐다.</small></div></div>';
+    html += '<div class="infoRow"><span class="dot" style="color:#6fe6ff;background:#6fe6ff"></span><div><b>행운 도박</b><small>별빛 3개로 돌린다. 7% 확률로 5성 직행 잭팟, 30% 3성, 38% 2성, 25% 꽝이면 별빛 1개를 돌려받는다.</small></div></div>';
+    html += '<div class="infoRow"><span class="dot" style="color:#ff5fa8;background:#ff5fa8"></span><div><b>자동 소환</b><small>웨이브 3을 넘기면 해금된다. 그전에는 직접 눌러야 한다.</small></div></div>';
+    if (game && game.rule) {
+      html += '<div class="infoRow"><span class="dot" style="color:' + game.rule.color + ';background:' + game.rule.color + '"></span><div><b>이번 판의 운명 · ' + game.rule.name + '</b><small>' + game.rule.desc + '</small></div></div>';
+    }
+    body.innerHTML = html;
+    ui.info.classList.remove('hide');
+    Sfx.tap();
   }
 
   function showUnitTip(u, cell) {
@@ -1052,9 +1086,9 @@
       ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.arc(mx, my, UR * 1.05, 0, 6.28); ctx.stroke();
       ctx.fillStyle = 'rgba(255,247,214,.95)';
-      ctx.font = '800 10px "Jua",system-ui,sans-serif';
+      ctx.font = '800 9px "Jua",system-ui,sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('탭!', mx, my + UR * 1.55);
+      ctx.fillText('탭!', mx, my + UR * 1.32);
       ctx.restore();
     }
     ctx.restore();
@@ -1486,6 +1520,19 @@
     } else if (id === 'fate') {
       // 운명의 씨앗: 황금 씨앗 + 날개 + 궤도 링
       ctx.save();
+      ctx.globalAlpha = 0.55;
+      var halo = glowSprite('#ffe9a8');
+      ctx.drawImage(halo, -r * 2.4, -r * 2.4, r * 4.8, r * 4.8);
+      ctx.globalAlpha = 1;
+      for (var ry = 0; ry < 8; ry++) {
+        var ra = ry / 8 * 6.28 + t * 0.6;
+        ctx.strokeStyle = 'rgba(255,240,190,' + (0.25 + 0.2 * Math.sin(t * 3 + ry)) + ')';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(ra) * r * 1.1, Math.sin(ra) * r * 1.1);
+        ctx.lineTo(Math.cos(ra) * r * 1.55, Math.sin(ra) * r * 1.55);
+        ctx.stroke();
+      }
       ctx.rotate(Math.sin(t * 1.2) * 0.08);
       ctx.strokeStyle = 'rgba(255,247,214,.85)';
       ctx.lineWidth = 2;
