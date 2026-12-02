@@ -36,7 +36,7 @@
     ui.summon = $('#summonBtn'); ui.cost = $('#summonBtn .core small'); ui.auto = $('#autoBtn');
     ui.cutin = $('#cutin'); ui.modal = $('#modal'); ui.sheet = $('#modal .sheet');
     ui.toasts = $('#toasts'); ui.tip = $('#tip'); ui.frenzyTag = $('#frenzyTag');
-    ui.bossbar = $('#bossbar'); ui.bossfill = $('#bossbar .bb i'); ui.bossname = $('#bossbar .bn span:first-child');
+    ui.bossbar = $('#bossbar'); ui.bossfill = $('#bossbar .bb i'); ui.bossname = $('#bossbar .bn span:last-child');
 
     buildRoster();
     buildStars();
@@ -53,7 +53,7 @@
     $('#modal').addEventListener('pointerdown', function (e) { if (e.target === ui.modal && modalOpen === 'info') closeModal(); });
 
     updateTitleRecord();
-    if (!Sfx.isMuted()) Sfx.setMuted(true), muted = true, updateSoundIcon();
+    updateSoundIcon();
     requestAnimationFrame(loop);
   }
 
@@ -201,7 +201,7 @@
   function checkPhase() {
     if (!game) return;
     if (game.phase === 'battle' || game.phase === 'dead' || game.phase === 'victory') {
-      if (game.phase === 'battle' && modalOpen && modalOpen !== 'info') closeModal(true);
+      if (game.phase === 'battle' && modalOpen && modalOpen !== 'info' && modalOpen !== 'weighresult') closeModal(true);
     }
     if (game.phase === 'weigh' && modalOpen !== 'weigh') showWeigh();
     else if (game.phase === 'relic' && modalOpen !== 'relic') showRelic();
@@ -401,7 +401,7 @@
   function burstAtSlot(tid, color, n, power) {
     var g = game.board[tid];
     var p = LuckRPG.Game.prototype.guardianPos ? game.guardianPos(tid) : { x: 18, y: 50 };
-    burst(p.x, p.y + 60, color, n, power);
+    burst(p.x, p.y, color, n, power);
   }
 
   /* ---------------------------------------------------------- */

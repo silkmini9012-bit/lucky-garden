@@ -271,6 +271,7 @@ var LuckRPG = (function () {
     if (this.frenzy > 0) w[3] *= 3;
     if (this.stageDef().gim === 'gold') w[3] *= 2;
     if (this.pityVariant >= 180) return 4;
+    if (this.summons >= 28 && this.rarityCount[3] === 0 && this.rarityCount[4] === 0) return 3;
     if (this.pityLegend >= 50) return this.rng() < 0.10 ? 4 : 3;
     if (this.rareStreak >= 9) { // 10th summon at least rare
       var total2 = w[1] + w[2] + w[3] + w[4];
@@ -855,7 +856,7 @@ var LuckRPG = (function () {
 
   Game.prototype.makeCurse = function () {
     var roll = this.rng();
-    if (roll < 0.38) return { kind: 'bad', type: 'hp', v: 0.16, text: '코어 균열', sub: '코어 16% 피해' };
+    if (roll < 0.38) return { kind: 'bad', type: 'hp', v: 0.12, text: '나무 균열', sub: '나무 12% 피해' };
     if (roll < 0.68) return { kind: 'bad', type: 'buff', text: '불운의 그림자', sub: '다음 웨이브 적 강화' };
     if (roll < 0.88) return { kind: 'bad', type: 'cost', text: '탐욕의 손', sub: '소환 비용 +2' };
     return { kind: 'bad', type: 'atk', text: '별의 흐림', sub: '아군 공격 -10%' };
@@ -883,7 +884,7 @@ var LuckRPG = (function () {
       if (c.type === 'hp') this.coreHp = Math.max(1, this.coreHp - this.coreMax * c.v * mult);
       if (c.type === 'buff') this.nextWaveBuff = 1.25 * mult;
       if (c.type === 'cost') this.mods.costMult *= 1.25;
-      if (c.type === 'atk') this.mods.atkMult *= 0.9;
+      if (c.type === 'atk') this.mods.atkMult *= 0.94;
     }
     this.weighResult = c;
     this.log('weigh', { kind: c.kind, type: c.type, text: c.text });
@@ -905,6 +906,18 @@ var LuckRPG = (function () {
     this.phase = 'dead';
     this.phaseT = 0;
     this.log('dead', { stage: this.stage, wave: this.wave });
+  };
+
+  Game.prototype.startEndless = function () {
+    this.stage = 7;
+    this.wave = 0;
+    this.maxWave = 0;
+    this.phase = 'battle';
+    this.graceUsed = false;
+    this.weighDone = 0;
+    this.coreHp = this.coreMax;
+    this.startWave();
+    this.log('endless', {});
   };
 
   Game.prototype.restart = function (seed) {
