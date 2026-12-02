@@ -199,7 +199,7 @@ var LuckRPG = (function () {
     var diff = Math.pow(1.73, st);
     if (endless) diff = Math.pow(1.73, 6) * Math.pow(1.09, Math.floor(this.wave / 5));
     var wmult = [1.0, 1.55, 2.2, 3.0, 1.0][waveNo];
-    this.hpBase = 76 * diff * wmult * (st === 0 ? 0.55 : 1);
+    this.hpBase = 72 * diff * wmult * (st === 0 ? 0.55 : 1) * (st === 5 ? 0.84 : 1);
     this.dmgBase = (7 + st * 2.6) * (1 + (endless ? Math.floor(this.wave / 5) * 0.3 : 0));
 
     var count = [8, 10, 10, 13, 0][waveNo] + Math.min(6, Math.floor(st * 0.8));
@@ -226,10 +226,10 @@ var LuckRPG = (function () {
   Game.prototype.spawnBoss = function (waveNo) {
     var b = BOSSES[Math.min(this.stage, BOSSES.length - 1)] || BOSSES[0];
     var mult = waveNo === 4 ? 1 : 1;
-    var hp = this.hpBase * (16 + this.stage * 1.5) * mult;
+    var hp = this.hpBase * (16 + this.stage * 1.5) * mult * (this.stage === 5 ? 0.74 : 1);
     if (this.stageDef().gim === 'dark') hp *= 1.25;
     var boss = {
-      kind: 'boss', x: 92, y: 50, hp: hp, maxHp: hp, spd: 3.6, dmg: this.dmgBase * 2.2,
+      kind: 'boss', x: 92, y: 50, hp: hp, maxHp: hp, spd: 3.6, dmg: this.dmgBase * 2.2 * (this.stage === 5 ? 0.88 : 1),
       r: b.r, color: b.color, boss: true, name: b.name, t: 0, atkCd: 2.4, slowT: 0,
       phase2: false, phase3: false, telegraph: 0
     };
@@ -396,7 +396,7 @@ var LuckRPG = (function () {
         this.coreMax += 0; // no-op
       } else {
         g.star = 5;
-        g.echo = (g.echo || 0) + 1;
+        if ((g.echo || 0) < 20) g.echo = (g.echo || 0) + 1; else this.gold += 2;
         this.gold += 3;
         ev.overflow = 3;
         ev.echo = g.echo;
@@ -420,7 +420,7 @@ var LuckRPG = (function () {
   // Combat
   Game.prototype.guardianAtk = function (g) {
     var t = TYPES[g.type];
-    var v = t.atk * RARITY[g.rarity].mult * (1 + 0.42 * (g.star - 1)) * (1 + 0.015 * (g.echo || 0));
+    var v = t.atk * RARITY[g.rarity].mult * (1 + 0.42 * (g.star - 1)) * (1 + 0.02 * (g.echo || 0));
     v *= this.mods.atkMult;
     if (this.hasRelic('halo') && g.rarity >= 3) v *= 1.25;
     if (this.hasRelic('bless') && g.star >= 3) v *= 1.15;
@@ -855,7 +855,7 @@ var LuckRPG = (function () {
       return { kind: 'good', type: 'relic', relic: r, text: '유물 획득', sub: r ? r.name : '유물' };
     }
     if (roll < 0.64) {
-      var g = Math.round(60 * this.mods.goldMult);
+      var g = Math.round(70 * this.mods.goldMult);
       return { kind: 'good', type: 'gold', gold: g, text: '별가루 폭우', sub: '+' + g + ' ✦' };
     }
     if (roll < 0.86) {
@@ -866,7 +866,7 @@ var LuckRPG = (function () {
 
   Game.prototype.makeCurse = function () {
     var roll = this.rng();
-    if (roll < 0.38) return { kind: 'bad', type: 'hp', v: 0.12, text: '나무 균열', sub: '나무 12% 피해' };
+    if (roll < 0.38) return { kind: 'bad', type: 'hp', v: 0.10, text: '나무 균열', sub: '나무 10% 피해' };
     if (roll < 0.68) return { kind: 'bad', type: 'buff', text: '불운의 그림자', sub: '다음 웨이브 적 강화' };
     if (roll < 0.88) return { kind: 'bad', type: 'cost', text: '탐욕의 손', sub: '씨앗값 +20%' };
     return { kind: 'bad', type: 'atk', text: '별의 흐림', sub: '아군 공격 -10%' };
@@ -875,7 +875,7 @@ var LuckRPG = (function () {
   Game.prototype.weighPick = function (idx) {
     if (this.phase !== 'weigh') return null;
     if (idx === 'safe') {
-      var g = Math.round(12 * this.mods.goldMult);
+      var g = Math.round(14 * this.mods.goldMult);
       this.gold += g;
       this.weighResult = { kind: 'safe', text: '안전한 선택', sub: '+' + g + ' ✦' };
       this.log('weighSafe', { gold: g });
@@ -893,8 +893,8 @@ var LuckRPG = (function () {
       var mult = (this.stageDef().gim === 'curse' || this.weighLucky) ? 1.6 : 1;
       if (c.type === 'hp') this.coreHp = Math.max(1, this.coreHp - this.coreMax * c.v * mult);
       if (c.type === 'buff') this.nextWaveBuff = 1.25 * mult;
-      if (c.type === 'cost') this.mods.costMult *= 1.2;
-      if (c.type === 'atk') this.mods.atkMult *= 0.94;
+      if (c.type === 'cost') this.mods.costMult *= 1.15;
+      if (c.type === 'atk') this.mods.atkMult *= 0.96;
     }
     this.weighResult = c;
     this.log('weigh', { kind: c.kind, type: c.type, text: c.text });

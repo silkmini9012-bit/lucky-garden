@@ -319,7 +319,7 @@
         float('+' + e.gold + ' ✦', 50, 20, '#ffd479', 14);
         break;
       case 'stageClear':
-        toast('정원을 되찾았다! 가호를 고르자', 'good');
+        toast('정원이 한 걸음 더 자랐다! 가호를 고르자', 'good');
         break;
       case 'dead':
         break;
@@ -366,8 +366,8 @@
     cutActive = c;
     ui.cutin.className = 'on' + (c.rarity === 4 ? ' variant' : '');
     var v = c.variant;
-    var kick = c.rarity === 4 ? '기 적   강 림' : '전 설   강 림';
-    var rar = c.rarity === 4 ? '기적 · 돌연변이' : '전설';
+    var kick = c.rarity === 4 ? '기 적 이  깨어났다' : '전 설 의  개 화';
+    var rar = c.rarity === 4 ? '기적 · 규칙 변이' : '전설';
     ui.cutin.innerHTML = '<div class="rays"></div><div class="glow"></div>' +
       '<div class="ct"><div class="kick">' + kick + '</div>' +
       '<div class="em">' + EMOJI[c.tid] + '</div>' +
@@ -565,7 +565,7 @@
     $('#endlessBtn').addEventListener('click', function () {
       closeModal(true);
       game.startEndless();
-      showBanner('끝없는 밤', '별이 꺼질 때까지', true);
+      showBanner('끝없이 피어나는 정원', '여기에는 마지막 꽃이 없다', true);
     });
     $('#againBtn').addEventListener('click', restartRun);
   }
