@@ -93,7 +93,9 @@
   function startRun() {
     Sfx.unlock();
     game = new LuckRPG.Game();
-    window.__ug = { game: game, summon: doSummon, Sfx: Sfx, cut: function (tid, r) { showCutin({ tid: tid || 3, rarity: r || 3, star: 5, variant: null }); } };
+    window.__ug = { game: game, summon: doSummon, Sfx: Sfx, cut: function (tid, r) { showCutin({ tid: tid || 3, rarity: r || 3, star: 5, variant: null }); },
+    holdCut: function (sec) { cutT = sec || 30; },
+    endCut: function () { cutT = 0; hideCutin(); } };
     running = true; phaseLock = null; modalOpen = null;
     summonCd = 0; queued = 0; autoCd = 0; auto = false; autoOn = false;
     ui.auto.classList.remove('on'); ui.auto.querySelector('small').textContent = 'OFF';
