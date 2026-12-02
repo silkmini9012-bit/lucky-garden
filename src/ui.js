@@ -647,10 +647,14 @@
     p.style.left = cx + 'px'; p.style.top = cy + 'px';
     var b = ui.tut.querySelector('.bubble');
     var bw = 250, bh = 90;
+    var fw = $('#fieldWrap').getBoundingClientRect();
     var left = Math.min(window.innerWidth - bw / 2 - 10, Math.max(bw / 2 + 10, cx));
     var top = cy - 52;
-    if (top - bh < 70 && r.bottom) {
-      top = Math.min(window.innerHeight - 150, r.bottom + 14);
+    if (cy > window.innerHeight * 0.62) {
+      top = fw.top + 52;
+      b.style.transform = 'translate(-50%,0)';
+    } else if (top - bh < 70) {
+      top = Math.min(window.innerHeight - 150, cy + 70);
       b.style.transform = 'translate(-50%,0)';
     } else b.style.transform = 'translate(-50%,-100%)';
     b.style.left = left + 'px';
@@ -1021,7 +1025,7 @@
   function drawUnit(u, x, y, t, idx) {
     var st = game.unitStats(u);
     var g = u.grade;
-    var r = UR * (1 + (g - 1) * 0.055) * (u.mythic ? 1.4 : 1);
+    var r = UR * (1 + (g - 1) * 0.055) * (u.mythic ? 1.22 : 1);
     var anim = u.atkAnim || 0;
     var hurt = u.flash > 0 && u.hp / u.maxHp < 0.99;
 
@@ -1351,7 +1355,7 @@
     for (var i = 0; i < es.length; i++) {
       var e = es[i];
       var x = X(e.x), y = Y(e.y);
-      var r = e.r * view.w * (1 + Math.sin(t * 3 + e.wob) * 0.03);
+      var r = e.r * view.w * (1 + Math.sin(t * 3 + (e.wob || 0)) * 0.03);
       ctx.save();
       ctx.translate(x, y);
       var eg = glowSprite(e.color);

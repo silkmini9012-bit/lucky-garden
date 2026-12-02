@@ -215,7 +215,7 @@ var LuckRPG = (function () {
       var u = this.board[i];
       if (u && !u.mythic) { counts[u.type]++; total++; }
     }
-    if (total > 0 && this.rng() < 0.62) {
+    if (total > 0 && this.rng() < 0.5) {
       var r = this.rng() * total, acc = 0;
       for (i = 0; i < counts.length; i++) {
         acc += counts[i];
@@ -530,7 +530,7 @@ var LuckRPG = (function () {
       boss: true, kind: 'boss', name: b.name, color: b.color, eyes: b.eyes,
       lane: 1 + Math.floor(this.rng() * 2), x: 0, y: LAYOUT.spawnY,
       hp: hp, maxHp: hp, spd: 0.028, dmg: this.waveDmg(this.wave) * 1.9, r: b.r,
-      atkCd: 1.6, atkTimer: 1.4, slow: 0, flash: 0, t: 0, slamTimer: 5, phase: 0
+      atkCd: 1.6, atkTimer: 1.4, slow: 0, flash: 0, t: 0, slamTimer: 5, phase: 0, wob: this.rng() * 6.28, hitT: 0, elite: false
     };
     boss.x = LAYOUT.colX[boss.lane];
     this.enemies.push(boss);
