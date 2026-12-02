@@ -172,7 +172,7 @@ var LuckRPG = (function () {
 
   Game.prototype.summonCost = function () {
     if (this.frenzy > 0) return 0;
-    var c = 4 + Math.round(this.stage * 1.2);
+    var c = 5 + Math.round(this.stage * 1.3);
     if (this.stageDef().gim === 'gold') c = Math.ceil(c * 1.4);
     return Math.max(1, Math.round(c * this.mods.costMult));
   };
@@ -195,16 +195,16 @@ var LuckRPG = (function () {
       isBoss = waveNo === 4;
     }
 
-    var diff = Math.pow(1.8, st);
-    if (endless) diff = Math.pow(1.8, 6) * Math.pow(1.09, Math.floor(this.wave / 5));
+    var diff = Math.pow(1.73, st);
+    if (endless) diff = Math.pow(1.73, 6) * Math.pow(1.09, Math.floor(this.wave / 5));
     var wmult = [1.0, 1.55, 2.2, 3.0, 1.0][waveNo];
-    this.hpBase = 66 * diff * wmult * (st === 0 ? 0.55 : 1);
+    this.hpBase = 80 * diff * wmult * (st === 0 ? 0.55 : 1);
     this.dmgBase = (7 + st * 2.6) * (1 + (endless ? Math.floor(this.wave / 5) * 0.3 : 0));
 
-    var count = [7, 9, 9, 12, 0][waveNo] + Math.min(6, Math.floor(st * 0.8));
+    var count = [8, 10, 10, 13, 0][waveNo] + Math.min(6, Math.floor(st * 0.8));
     if (isBoss) count = 0;
     this.spawnLeft = count;
-    this.spawnGap = Math.max(0.42, 0.95 - st * 0.05);
+    this.spawnGap = Math.max(0.38, 0.82 - st * 0.045);
 
     if (isBoss) {
       this.spawnBoss(waveNo);
@@ -253,7 +253,7 @@ var LuckRPG = (function () {
     if (kind === 'elite') hp *= 3.2;
     var y = 16 + this.rng() * 68;
     var e = {
-      kind: kind, x: 103 + this.rng() * 4, y: y, hp: hp, maxHp: hp,
+      kind: kind, x: 100 + this.rng() * 3, y: y, hp: hp, maxHp: hp,
       spd: k.spd * (0.9 + this.rng() * 0.2) * (this.stageDef().gim === 'frost' ? 0.78 : 1) * (1 - this.mods.stall),
       dmg: this.dmgBase * k.dmg, r: k.r, color: k.color, elite: !!k.elite, ranged: !!k.ranged,
       t: this.rng() * 3, atkCd: 1.1 + this.rng() * 0.5, slowT: 0, flash: 0, hitT: 0
@@ -340,7 +340,12 @@ var LuckRPG = (function () {
 
     // luck gauge
     if (this.frenzy <= 0) {
+      var beforeLuck = this.luck;
       this.luck += 0.3 + (r >= 1 ? 0.7 : 0) + (r >= 3 ? 3 : 0) + (r === 4 ? 10 : 0);
+      if (beforeLuck < 50 && this.luck >= 50) {
+        this.gold += 20;
+        this.log('trace', { gold: 20 });
+      }
       if (this.luck >= 100) {
         this.luck = 0;
         this.frenzy = 8 * (1 + this.mods.frenzyBonus);
@@ -691,7 +696,7 @@ var LuckRPG = (function () {
     if (!e) return;
     this.enemies.splice(idx, 1);
     this.kills++;
-    var gold = Math.round((1.5 + this.stage * 0.5) * this.mods.goldMult * (e.boss ? 9 : e.elite ? 2.2 : 1));
+    var gold = Math.round((3 + this.stage * 0.8) * this.mods.goldMult * (e.boss ? 9 : e.elite ? 2.2 : 1));
     this.gold += gold;
     this.stats.gold += gold;
     if (this.mods.drain) this.heal(this.mods.drain);
@@ -704,7 +709,7 @@ var LuckRPG = (function () {
 
   Game.prototype.onWaveClear = function () {
     var st = this.stage, waveNo = this.wave % 5;
-    var bonus = Math.round((5 + st * 1.5) * this.mods.goldMult);
+    var bonus = Math.round((8 + st * 2) * this.mods.goldMult);
     if (this.hasRelic('greed')) bonus += 20;
     this.gold += bonus;
     this.stats.gold += bonus;
@@ -858,7 +863,7 @@ var LuckRPG = (function () {
     var roll = this.rng();
     if (roll < 0.38) return { kind: 'bad', type: 'hp', v: 0.12, text: '나무 균열', sub: '나무 12% 피해' };
     if (roll < 0.68) return { kind: 'bad', type: 'buff', text: '불운의 그림자', sub: '다음 웨이브 적 강화' };
-    if (roll < 0.88) return { kind: 'bad', type: 'cost', text: '탐욕의 손', sub: '소환 비용 +2' };
+    if (roll < 0.88) return { kind: 'bad', type: 'cost', text: '탐욕의 손', sub: '씨앗값 +20%' };
     return { kind: 'bad', type: 'atk', text: '별의 흐림', sub: '아군 공격 -10%' };
   };
 
@@ -883,7 +888,7 @@ var LuckRPG = (function () {
       var mult = (this.stageDef().gim === 'curse' || this.weighLucky) ? 1.6 : 1;
       if (c.type === 'hp') this.coreHp = Math.max(1, this.coreHp - this.coreMax * c.v * mult);
       if (c.type === 'buff') this.nextWaveBuff = 1.25 * mult;
-      if (c.type === 'cost') this.mods.costMult *= 1.25;
+      if (c.type === 'cost') this.mods.costMult *= 1.2;
       if (c.type === 'atk') this.mods.atkMult *= 0.94;
     }
     this.weighResult = c;

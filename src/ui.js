@@ -93,6 +93,7 @@
   function startRun() {
     Sfx.unlock();
     game = new LuckRPG.Game();
+    window.__ug = { game: game, summon: doSummon, Sfx: Sfx };
     running = true; phaseLock = null; modalOpen = null;
     summonCd = 0; queued = 0; autoCd = 0; auto = false; autoOn = false;
     ui.auto.classList.remove('on'); ui.auto.querySelector('small').textContent = 'OFF';
@@ -308,6 +309,9 @@
         break;
       case 'bossDown':
         ui.bossbar.classList.remove('on');
+        break;
+      case 'trace':
+        toast('운명의 흔적 보상 · +' + e.gold + ' ✦', 'good');
         break;
       case 'waveClear':
         float('+' + e.gold + ' ✦', 50, 20, '#ffd479', 14);
@@ -590,7 +594,13 @@
     var gal = '<div class="gallery">';
     for (i = 0; i < 8; i++) gal += '<div class="gcell"><span>' + EMOJI[i] + '</span><b>' + TY[i].name + '</b><i>' + TY[i].role + ' · ' + TY[i].elem + '</i></div>';
     gal += '</div>';
-    var html = '<h2>운명의 확률표</h2><div class="sub">10회마다 최소 희귀 · 50회 전설 확정 · 180회 기적 확정<br>웨이브마다 확률이 조금씩 달라진다(유물·스테이지 기믹).</div>' +
+    var pity = '';
+    if (game) {
+      pity = '<div class="stats" style="margin:8px 0 2px">' +
+        stat('전설 천장', Math.max(0, 50 - game.pityLegend) + '회 남음') +
+        stat('기적 천장', Math.max(0, 180 - game.pityVariant) + '회 남음') + '</div>';
+    }
+    var html = '<h2>운명의 확률표</h2><div class="sub">10회마다 최소 희귀 · 50회 전설 확정 · 180회 기적 확정<br>피울 때마다 흔적이 쌓여 50%에서 보상, 100%에서 만개.</div>' + pity +
       rates + '<div class="sub" style="margin-top:10px">정원의 정령 8종 — 같은 정령이 나오면 자동 융합</div>' + gal +
       '<button class="close" id="infoClose">닫기</button>';
     openModal('info', html);
