@@ -36,7 +36,7 @@
     ui.summon = $('#summonBtn'); ui.cost = $('#summonBtn .core small'); ui.auto = $('#autoBtn');
     ui.cutin = $('#cutin'); ui.modal = $('#modal'); ui.sheet = $('#modal .sheet');
     ui.toasts = $('#toasts'); ui.tip = $('#tip'); ui.frenzyTag = $('#frenzyTag');
-    ui.bossbar = $('#bossbar'); ui.bossfill = $('#bossbar .bb i'); ui.bossname = $('#bossbar .bn span:last-child');
+    ui.remain = $('#remain b'); ui.bossbar = $('#bossbar'); ui.bossfill = $('#bossbar .bb i'); ui.bossname = $('#bossbar .bn span:last-child');
 
     buildRoster();
     buildStars();
@@ -142,6 +142,7 @@
 
   function doSummon() {
     if (!game || game.phase !== 'battle') return;
+    if (ui.remain) ui.remain.textContent = (game.enemies.length + game.spawnLeft);
     var cost = game.summonCost();
     if (game.gold < cost && game.frenzy <= 0) {
       var now = performance.now();
@@ -435,6 +436,7 @@
     ui.luck.style.width = clamp(lk, 0, 100) + '%';
     ui.luckLabel.textContent = game.frenzy > 0 ? '만개 ' + Math.ceil(game.frenzy) + 's' : Math.floor(game.luck) + '%';
     ui.luckwrap.classList.toggle('full', game.luck >= 92 && game.frenzy <= 0);
+    if (ui.remain) ui.remain.textContent = (game.enemies.length + game.spawnLeft);
     var cost = game.summonCost();
     ui.cost.textContent = game.frenzy > 0 ? '무료' : '✦ ' + cost;
     ui.summon.classList.toggle('cant', game.gold < cost && game.frenzy <= 0);
