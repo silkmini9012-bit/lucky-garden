@@ -442,7 +442,7 @@ var LuckRPG = (function () {
 
   Game.prototype.guardianPos = function (i) {
     var col = i % 2, row = Math.floor(i / 2);
-    return { x: 15 + col * 7.5, y: 14 + row * 24 };
+    return { x: 19 + col * 8, y: 14 + row * 24 };
   };
 
   Game.prototype.update = function (dt) {
@@ -513,7 +513,7 @@ var LuckRPG = (function () {
       e.t += dt;
       if (e.slowT > 0) { e.slowT -= dt; }
       var spd = e.spd * (e.slowT > 0 ? 0.62 : 1);
-      var stopX = e.ranged ? 34 : 22;
+      var stopX = e.ranged ? 46 : 36;
       if (e.x > stopX) {
         e.x -= spd * dt;
       } else {

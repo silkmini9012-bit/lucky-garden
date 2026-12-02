@@ -271,6 +271,7 @@
         break;
       case 'newUnit':
         slotFx(e.tid, true);
+        float('새 정령!', null, null, '#9dffc4', 11, e.tid);
         break;
       case 'merge':
         slotFx(e.tid, false);
@@ -692,7 +693,7 @@
 
   function drawTree(time, w, h) {
     var hp = game ? clamp(game.coreHp / game.coreMax, 0, 1) : 1;
-    var cx = w * 0.095, base = h * 1.0, top = h * 0.16;
+    var cx = w * 0.072, base = h * 1.0;
     var sway = Math.sin(time * 0.7) * w * 0.004;
     // glow
     var col = hp > 0.45 ? '125,240,190' : hp > 0.22 ? '255,210,120' : '255,110,130';
@@ -721,7 +722,7 @@
     ctx.stroke();
 
     // canopy
-    var blobs = [[0.04, 0.3, 0.15], [-0.08, 0.36, 0.12], [0.12, 0.4, 0.10], [-0.02, 0.19, 0.1], [0.08, 0.5, 0.09], [-0.1, 0.48, 0.08]];
+    var blobs = [[0.03, 0.3, 0.11], [-0.04, 0.37, 0.09], [0.09, 0.4, 0.08], [-0.01, 0.19, 0.075], [0.06, 0.5, 0.065], [-0.06, 0.49, 0.06]];
     for (var i = 0; i < blobs.length; i++) {
       var b = blobs[i];
       var bx = cx + (b[0] * w) + sway, by = h * b[1], br = w * b[2];
@@ -757,13 +758,13 @@
       var x = X(p.x), y = Y(p.y);
       var t = TY[i], r = RAR[g.rarity];
       var pulse = 1 + 0.06 * Math.sin(time * 2 + i);
-      var size = (5.2 + g.rarity * 0.7 + g.star * 0.3) * (view.w / 390);
+      var size = (7.4 + g.rarity * 1.0 + g.star * 0.45) * (view.w / 390);
       // aura
-      var ag = ctx.createRadialGradient(x, y, 1, x, y, size * 3.2);
+      var ag = ctx.createRadialGradient(x, y, 1, x, y, size * 3.4);
       ag.addColorStop(0, r.color.replace('#', 'rgba(').length ? hexA(r.color, 0.35) : r.color);
       ag.addColorStop(0.55, hexA(t.color, 0.12));
       ag.addColorStop(1, hexA(t.color, 0));
-      ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(x, y, size * 3.2, 0, 6.283); ctx.fill();
+      ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(x, y, size * 3.4, 0, 6.283); ctx.fill();
       // rune ring
       ctx.save();
       ctx.translate(x, y);
@@ -810,7 +811,7 @@
     for (var i = 0; i < game.enemies.length; i++) {
       var e = game.enemies[i];
       var x = X(e.x), y = Y(e.y);
-      var r = e.r * (view.w / 390) * 1.6;
+      var r = e.r * (view.w / 390) * 2.5;
       if (e.boss) {
         // boss aura
         var bg = ctx.createRadialGradient(x, y, 1, x, y, r * 3);
@@ -957,7 +958,7 @@
     if (crit) fx.push({ ring: true, x: x, y: y, r: 1, vr: 90, life: 0.3, max: 0.3, c: '#fff0b8' });
     if (amount !== undefined && performance.now() - lastFloater > 70) {
       lastFloater = performance.now();
-      floats.push({ x: x + (Math.random() - 0.5) * 8, y: y - 4, v: amount, life: 0.6, max: 0.6, c: crit ? '#fff0a8' : '#ffe9d0', size: crit ? 13 : 10 });
+      floats.push({ x: x + (Math.random() - 0.5) * 8, y: y - 4, v: amount, life: 0.6, max: 0.6, c: crit ? '#fff0a8' : '#ffe9d0', size: crit ? 16 : 12 });
     }
   }
   function burst(gx, gy, color, n, power) {
