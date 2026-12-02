@@ -372,7 +372,7 @@
       '<div class="nm">' + TY[c.tid].name + '</div>' +
       '<div class="rar">' + rar + ' · ' + c.star + '꽃잎</div>' +
       '<div class="ds">' + (v ? v.name + ' — ' + v.desc : TY[c.tid].desc) + '</div></div>';
-    cutT = c.rarity === 4 ? 1.85 : 1.3;
+    cutT = c.rarity === 4 ? 3.0 : 2.2;
     if (c.rarity === 4 && navigator.vibrate) { try { navigator.vibrate([30, 40, 60]); } catch (e) { } }
   }
   function hideCutin() {
@@ -635,6 +635,21 @@
       drawProjectiles(w, h);
     }
     drawParticles(dt, w, h);
+    drawFireflies(time, w, h);
+    ctx.restore();
+  }
+
+  function drawFireflies(time, w, h) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < 14; i++) {
+      var t = time * (0.25 + (i % 4) * 0.08) + i * 2.4;
+      var x = (0.12 + 0.82 * ((i * 0.137 + 0.5 * Math.sin(t * 0.6)) % 1)) * w;
+      var y = (0.3 + 0.55 * ((i * 0.21 + 0.12 * Math.cos(t)) % 1)) * h;
+      var a = 0.25 + 0.55 * Math.abs(Math.sin(t * 1.7));
+      ctx.fillStyle = 'rgba(210,255,190,' + a.toFixed(2) + ')';
+      ctx.beginPath(); ctx.arc(x, y, 1.4, 0, 6.283); ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -823,7 +838,7 @@
     for (var i = 0; i < game.enemies.length; i++) {
       var e = game.enemies[i];
       var x = X(e.x), y = Y(e.y);
-      var r = e.r * (view.w / 390) * 2.5;
+      var r = e.r * (view.w / 390) * 3.2;
       if (e.boss) {
         // boss aura
         var bg = ctx.createRadialGradient(x, y, 1, x, y, r * 3);

@@ -253,8 +253,8 @@ var LuckRPG = (function () {
     if (kind === 'elite') hp *= 3.2;
     var y = 16 + this.rng() * 68;
     var e = {
-      kind: kind, x: 100 + this.rng() * 3, y: y, hp: hp, maxHp: hp,
-      spd: k.spd * (0.9 + this.rng() * 0.2) * (this.stageDef().gim === 'frost' ? 0.78 : 1) * (1 - this.mods.stall),
+      kind: kind, x: 90 + this.rng() * 8, y: y, hp: hp, maxHp: hp,
+      spd: k.spd * 1.3 * (0.9 + this.rng() * 0.2) * (this.stageDef().gim === 'frost' ? 0.78 : 1) * (1 - this.mods.stall),
       dmg: this.dmgBase * k.dmg, r: k.r, color: k.color, elite: !!k.elite, ranged: !!k.ranged,
       t: this.rng() * 3, atkCd: 1.1 + this.rng() * 0.5, slowT: 0, flash: 0, hitT: 0
     };
