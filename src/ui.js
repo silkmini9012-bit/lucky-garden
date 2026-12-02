@@ -622,7 +622,6 @@
       drawProjectiles(w, h);
     }
     drawParticles(dt, w, h);
-    drawFloats(dt, w, h);
     ctx.restore();
   }
 
