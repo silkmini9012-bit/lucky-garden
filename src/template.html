@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#070418">
-<meta name="description" content="운의 정원 — 누를 때마다, 기적이 자란다. 한 손 원터치 운빨 수집 RPG.">
+<meta name="theme-color" content="#05030f">
+<meta name="description" content="운의 정원 v2.0 — 정령을 소환하고 합성해 신화를 띄우는 운빨 디펜스 RPG.">
 <title>운의 정원</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23120a35'/%3E%3Cpath d='M32 10l5.2 15.8L53 32l-15.8 5.2L32 54l-5.2-16.8L11 32l15.8-6.2z' fill='%23ffd479'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0620'/%3E%3Cpath d='M32 8l5 15 15 9-15 9-5 15-5-15-15-9 15-9z' fill='%23ffcf6a'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23fff6d0'/%3E%3C/svg%3E">
 <style>
 /*__CSS__*/
 </style>
@@ -14,63 +14,78 @@
 <body>
 <div id="app">
   <header id="hud">
-    <div class="stagebadge"><b>1-1</b><span>새벽 정원</span></div>
-    <div class="hpwrap">
-      <div class="hpbar"><i></i><u></u><div class="hptext">100 / 100</div></div>
+    <div class="hudrow">
+      <div class="stage"><b id="stageName">새벽 정원</b><span id="waveLbl">1-1</span></div>
+      <div class="res">
+        <span class="chip gold"><i></i><b id="goldTxt">32</b></span>
+        <span class="chip star"><i></i><b id="starTxt">3</b></span>
+        <button id="soundBtn" class="iconbtn" aria-label="소리 켜기/끄기"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9h3l5-4v14l-5-4H4z" fill="currentColor"/><path class="sndwave" d="M16 8.5a5 5 0 010 7" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></button>
+      </div>
     </div>
-    <div class="goldbox">✦ <b>26</b><small></small></div>
-    <button class="iconbtn" id="soundHud" aria-label="소리">🔊</button>
+    <div class="hpbar"><i id="hpFill"></i><span id="hpTxt">220</span><em>생명의 나무</em></div>
   </header>
 
-  <div id="field">
+  <div id="fieldWrap">
     <canvas id="cv"></canvas>
-    <div id="bossbar"><div class="bn"><span></span><span></span></div><div class="bb"><i></i></div></div>
-    <div id="banner"><b></b><span></span></div>
-    <div id="remain"><span>재앙</span> <b>0</b></div>
-    <div id="frenzyTag">만 개  ·  FULL BLOOM</div>
-    <div id="vignette"></div>
+    <div id="buffTag" class="hide"></div>
+    <div id="bossWrap" class="hide">
+      <div class="bname"><b id="bossName">정원을 삼키는 자</b><span id="bossHpTxt"></span></div>
+      <div class="bbar"><i id="bossFill"></i></div>
+    </div>
+    <div id="banner" class="hide"><b id="bannerMain"></b><span id="bannerSub"></span></div>
+    <div id="combo" class="hide">콤보 <b>2</b></div>
     <div id="flash"></div>
+    <div id="vig"></div>
+    <div id="tip" class="hide"></div>
   </div>
 
-  <div id="roster"></div>
-
-  <div id="deck">
-    <div id="luck"><i></i><span>운명 게이지</span><b>0%</b></div>
-    <div id="dock">
-      <button class="mini" id="autoBtn">자동<small>OFF</small></button>
-      <button id="summonBtn" aria-label="씨앗 피우기">
-        <span class="halo"></span>
-        <span class="ring"></span>
-        <span class="ring2"></span>
-        <span class="core"><b>피운다</b><small>✦ 5</small></span>
+  <div id="panel">
+    <div id="panelTop">
+      <button id="autoBtn"><b>자동</b><small>잠김</small></button>
+      <button id="mythicBtn" class="hide"><b>신화 합체</b><small>혼돈의 마신</small></button>
+    </div>
+    <div id="panelMain">
+      <button id="gambleBtn" class="rbtn"><span class="ico"></span><b>행운 도박</b><small>별빛 3</small></button>
+      <button id="summonBtn">
+        <span class="halo"></span><span class="ring"></span><span class="ring2"></span>
+        <b>소환</b><small id="costTxt">6</small>
       </button>
-      <button class="mini" id="infoBtn">확률<br><small>도감</small></button>
+      <button id="mergeBtn" class="rbtn"><span class="ico"></span><b>합성</b><small>0</small></button>
     </div>
   </div>
 </div>
 
-<div id="cutin"></div>
+<div id="tut" class="hide">
+  <div class="bubble"><p id="tutText"></p><button id="tutSkip">건너뛰기</button></div>
+  <div class="pointer"><i></i></div>
+</div>
 
 <div id="title" class="screen">
-  <button class="soundtoggle" id="soundBtn" aria-label="소리">🔊</button>
-  <div class="shade"></div>
+  <div class="tglow"></div>
   <div class="inner">
-    <div class="kicker">LUCK GARDEN · 원터치 운빨 RPG</div>
-    <h1 class="title">운의 <em>정원</em></h1>
-    <div class="tagline">누를 때마다, 기적이 자란다.</div>
-    <div class="meta">
-      <span class="chip">이동 없음 · 버튼 하나</span>
-      <span class="chip">자동 전투</span>
-      <span class="chip">전설 · 기적 소환</span>
+    <div class="kicker">MERGE OF FATE · 운빨 디펜스</div>
+    <h1>운의 <em>정원</em></h1>
+    <p class="tagline">소환하고, 합치고, 신화를 띄운다.</p>
+    <div class="feats">
+      <span>정령 소환</span><span>3마리 합성 진화</span><span>신화 합체</span><span>행운 도박</span>
     </div>
-    <button class="bigstart" id="startBtn">씨앗 피우기<small>운명을 심는다</small></button>
-    <div class="recordline" id="recordLine">첫 씨앗을 심어보세요 · 이동 없이 버튼 하나</div>
+    <button id="startBtn"><b>정원으로</b><small>운명을 심는다</small></button>
+    <div class="record" id="recordLine">최고 기록 없음</div>
   </div>
 </div>
 
-<div id="modal" class="hidden"><div class="sheet"></div></div>
+<div id="over" class="screen hide">
+  <div class="inner">
+    <div class="kicker" id="overKicker">RUN OVER</div>
+    <h1 id="overTitle">정원이 잠들었다</h1>
+    <p class="tagline" id="overSub">웨이브 7에서 쓰러졌다</p>
+    <div class="statgrid" id="overStats"></div>
+    <button id="againBtn"><b>다시 도전</b><small>운명은 다시 자란다</small></button>
+    <button id="endlessBtn" class="ghost hide">무한 모드</button>
+  </div>
+</div>
+
 <div id="toasts"></div>
-<div id="tip" class="hide"></div>
 <div id="errbox"></div>
 
 <script>

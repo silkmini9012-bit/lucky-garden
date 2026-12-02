@@ -1,0 +1,21 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>qa harness</title>
+<style>
+  html,body{margin:0;background:#141018;font:12px/1.4 system-ui,sans-serif;color:#888}
+  .row{display:flex;gap:18px;padding:14px;align-items:flex-start}
+  .lbl{margin-bottom:6px}
+  iframe{border:0;background:#000;display:block;box-shadow:0 0 0 1px #333}
+</style></head>
+<body>
+<div class="row">
+  <div>
+    <div class="lbl">390 x <span id="hh">780</span></div>
+    <iframe id="f" src="/index.html" width="390" height="780"></iframe>
+  </div>
+</div>
+<script>
+  var h = Math.max(600, Math.min(844, window.innerHeight - 40));
+  document.getElementById('f').height = h;
+  document.getElementById('hh').textContent = h;
+</script>
+</body></html>

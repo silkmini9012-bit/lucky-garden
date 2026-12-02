@@ -1,112 +1,79 @@
 #!/usr/bin/env python3
-"""Headless balance simulation for LUCKY CONSTELLATION using QuickJS."""
-import json, sys, os, argparse, statistics
+"""Headless balance simulation for 운의 정원 v2.0 (QuickJS)."""
+import os, sys, argparse, statistics
 import quickjs
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENGINE = open(os.path.join(ROOT, 'src/engine.js'), encoding='utf-8').read()
 
 DRIVER = r"""
-function simulate(seed, policy) {
+var out = [];
+function play(seed, opt) {
   var g = new LuckRPG.Game(seed);
-  var dt = 1/30, t = 0, tapT = 0, guard = 0, stageTime = 0, stageStart = 0;
-  var stages = [];
-  var stageTimes = [];
-  var lastStage = -1;
-  var result = {seed: seed, cleared: false, stage: 0, wave: 0, time: 0, summons: 0,
-                rarity: [0,0,0,0,0], frenzies: 0, variants: 0, coreHp: 0, coreMax: 0, deaths: 0,
-                relics: [], stageTimes: []};
-  while (t < 1800) {
-    if (g.phase === 'dead') { result.cleared = false; break; }
-    if (g.phase === 'victory') { result.cleared = true; break; }
-    if (g.phase === 'relic') {
-      var pick = policy.relicPick === 'random' ? Math.floor(g.rng()*g.relicChoices.length) : 0;
-      if (g.relicChoices.length) { result.relics.push(g.relicChoices[pick].id); g.chooseRelic(pick); }
-      else { g.phase = 'battle'; }
-      if (g.stage !== lastStage) { stageTimes.push(t); lastStage = g.stage; }
-      result.stageTimes = stageTimes;
-      continue;
-    }
-    if (g.phase === 'weigh') {
-      if (policy.weigh === 'gamble') {
-        var pick2 = Math.floor(g.rng()*3);
-        g.weighPick(pick2);
-      } else if (policy.weigh === 'mixed') {
-        g.weighPick(g.rng() < 0.5 ? 'safe' : Math.floor(g.rng()*3));
-      } else {
-        g.weighPick('safe');
-      }
-      continue;
-    }
+  g.start();
+  var dt = 1/30, t = 0, guard = 0;
+  var tapT = 0, mergeT = 0, gambleT = 0;
+  var minTree = g.tree;
+  while (guard++ < 60*30*12) {          // max 12 minutes
+    if (g.phase === 'dead' || g.phase === 'victory') break;
+    // summon as fast as the player can tap
     tapT -= dt;
     if (tapT <= 0) {
-      tapT = policy.tapGap;
-      if (g.gold >= g.summonCost() || g.frenzy > 0) g.summon();
+      tapT = opt.tapGap;
+      if (g.gold >= g.summonCost() && !g.boardFull()) g.summon();
     }
+    mergeT -= dt;
+    if (mergeT <= 0) { mergeT = 2.0; g.autoMergeAll(); }
+    gambleT -= dt;
+    if (gambleT <= 0) { gambleT = 4.0; if (g.star >= 3 && !g.boardFull()) g.gamble(); }
+    if (g.mythicReady()) g.summonMythic();
     g.update(dt);
     t += dt;
-    result.stage = g.stage; result.wave = g.wave;
+    if (g.tree < minTree) minTree = g.tree;
+    if (g.autoUnlocked && !g.auto) g.auto = true;
+    if (g.phase === 'battle' && g.pendingWave) { /* engine advances itself */ }
   }
-  result.time = Math.round(t*10)/10;
-  result.summons = g.summons;
-  result.rarity = g.rarityCount.slice();
-  result.frenzies = g.frenzyCount;
-  result.variants = g.variantCount;
-  result.coreHp = Math.round(g.coreHp); result.coreMax = g.coreMax;
-  result.maxWave = g.maxWave;
-  result.relics = g.relics.map(function(r){return r.id;});
-  result.freeSummons = g.freeSummons; result.kills = g.kills; result.goldEarned = g.stats.gold; result.dmg = Math.round(g.stats.dmg);
-  result.stageTimes = stageTimes;
-  return result;
-}
-function batch(n, baseSeed, policy) {
-  var out = [];
-  for (var i=0;i<n;i++) out.push(simulate(baseSeed+i*7919, policy));
-  return out;
+  out.push({
+    seed: seed, phase: g.phase, wave: g.wave, time: Math.round(t),
+    kills: g.kills, merges: g.merges, summons: g.summons, gambles: g.gambles,
+    jackpots: g.jackpots, mythic: g.mythicCount, tree: Math.round(g.tree),
+    treeMax: g.treeMax, minTree: Math.round(minTree), gold: g.gold, star: g.star
+  });
 }
 """
 
-def js_array_summary(results):
-    runs = len(results)
-    clear = sum(1 for r in results if r['cleared'])
-    stage_dist = {}
-    for r in results:
-        stage_dist[r['stage']] = stage_dist.get(r['stage'], 0) + 1
-    times = [r['time'] for r in results]
-    summons = [r['summons'] for r in results]
-    rar = [sum(r['rarity'][i] for r in results) for i in range(5)]
-    tot_sum = sum(summons) or 1
-    print(f"runs={runs} victory={clear} ({clear/runs*100:.1f}%) avgTime={statistics.mean(times):.0f}s median={statistics.median(times):.0f}s")
-    print(f"avg summons={statistics.mean(summons):.1f} frenzy={statistics.mean([r['frenzies'] for r in results]):.2f} variants={statistics.mean([r['variants'] for r in results]):.2f}")
-    print("rarity:", ", ".join(f"{n}={rar/tot_sum*100:.2f}%" for n, rar in zip(['common','rare','hero','legend','variant'], rar)))
-    print("stage distribution:", dict(sorted(stage_dist.items())))
-    if results[0]['stageTimes']:
-        st = results[0]['stageTimes']
-        print("stage times (one run):", [round(x) for x in st])
-    reached = {}
-    for r in results:
-        for s in range(r['stage']+1):
-            reached[s] = reached.get(s,0)+1
-    print(f"freeSummons={statistics.mean([r['freeSummons'] for r in results]):.0f}")
-    print(f"kills={statistics.mean([r['kills'] for r in results]):.0f} dmg={statistics.mean([r['dmg'] for r in results]):.0f} gold={statistics.mean([r['goldEarned'] for r in results]):.0f}")
-    print("reached stage:", {k: f"{v/runs*100:.0f}%" for k,v in sorted(reached.items())})
-
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--runs', type=int, default=30)
-    ap.add_argument('--seed', type=int, default=1234)
-    ap.add_argument('--tap', type=float, default=0.35)
-    ap.add_argument('--weigh', default='safe')
-    ap.add_argument('--relic', default='first')
-    ap.add_argument('--json', default='')
+    ap.add_argument('--n', type=int, default=30)
+    ap.add_argument('--tap', type=float, default=0.85, help='seconds between taps')
+    ap.add_argument('--verbose', action='store_true')
     args = ap.parse_args()
+
     ctx = quickjs.Context()
-    ctx.eval(ENGINE + DRIVER)
-    policy = json.dumps({"tapGap": args.tap, "weigh": args.weigh, "relicPick": args.relic})
-    res = json.loads(ctx.eval(f"JSON.stringify(batch({args.runs}, {args.seed}, {policy}))"))
-    js_array_summary(res)
-    if args.json:
-        open(args.json, 'w').write(json.dumps(res, indent=1))
+    ctx.eval(ENGINE)
+    ctx.eval(DRIVER)
+    ctx.eval('function run(n, tapGap){ out = []; for (var i=1;i<=n;i++) play(i*7919, {tapGap: tapGap}); return JSON.stringify(out); }')
+    import json
+    rows = json.loads(ctx.eval(f'run({args.n}, {args.tap})'))
+
+    clears = [r for r in rows if r['phase'] == 'victory']
+    deaths = [r for r in rows if r['phase'] == 'dead']
+    stuck = [r for r in rows if r['phase'] not in ('victory', 'dead')]
+    times = [r['time'] for r in rows]
+    print(f"runs={len(rows)} tap={args.tap}s  clear={len(clears)} ({len(clears)*100//len(rows)}%)  "
+          f"dead={len(deaths)}  timeout={len(stuck)}")
+    print(f"time avg={statistics.mean(times):.0f}s median={statistics.median(times):.0f}s  "
+          f"waves avg={statistics.mean([r['wave'] for r in rows]):.1f}")
+    if deaths:
+        print("death waves:", sorted(r['wave'] for r in deaths))
+    print(f"summons avg={statistics.mean([r['summons'] for r in rows]):.0f}  "
+          f"merges={statistics.mean([r['merges'] for r in rows]):.1f}  "
+          f"gambles={statistics.mean([r['gambles'] for r in rows]):.1f}  "
+          f"jackpots={statistics.mean([r['jackpots'] for r in rows]):.2f}  "
+          f"mythic={statistics.mean([r['mythic'] for r in rows]):.2f}")
+    if args.verbose:
+        for r in rows:
+            print(r)
 
 if __name__ == '__main__':
     main()
