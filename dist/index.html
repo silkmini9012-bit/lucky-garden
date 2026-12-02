@@ -1940,7 +1940,7 @@ var Sfx = (function () {
   function showDead() {
     if (!game) return;
     running = true;
-    var st = game.stage + 1;
+    var st = Math.min(7, game.stage + 1);
     var time = Math.round(game.time);
     if (st > record.bestStage) record.bestStage = st;
     if (game.wave > record.bestWave) record.bestWave = game.wave;
