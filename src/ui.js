@@ -431,7 +431,8 @@
         break;
       }
       case 'beam': {
-        fx.beams.push({ x: X(e.x), y: Y(e.y), ty: Y(0), life: 0.24, max: 0.24, color: e.color, w: 3 });
+        fx.beams.push({ x: X(e.x), y: Y(e.y), ty: Y(e.ty || 0), life: 0.22, max: 0.22, color: e.color, w: 5 });
+        Sfx.tap();
         break;
       }
       case 'laser': {
@@ -872,12 +873,21 @@
       ctx.fillRect(x - w * 0.085, 0, w * 0.17, h * 0.86);
     }
     // spawn gate
-    var gy = Y(0.02);
-    ctx.strokeStyle = 'rgba(255,110,160,.22)';
-    ctx.lineWidth = 2;
+    var gy = Y(0.012);
+    ctx.strokeStyle = 'rgba(255,110,160,.20)';
+    ctx.lineWidth = 1.6;
     ctx.setLineDash([6, 8]);
     ctx.beginPath(); ctx.moveTo(w * 0.04, gy); ctx.lineTo(w * 0.96, gy); ctx.stroke();
     ctx.setLineDash([]);
+    for (var c2 = 0; c2 < 4; c2++) {
+      var rx = X(L.LAYOUT.colX[c2]), ry = Y(0.012);
+      var rg = ctx.createRadialGradient(rx, ry, 1, rx, ry, w * 0.075);
+      rg.addColorStop(0, 'rgba(180,110,255,.35)');
+      rg.addColorStop(0.6, 'rgba(120,60,220,.12)');
+      rg.addColorStop(1, 'rgba(120,60,220,0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.ellipse(rx, ry, w * 0.075, h * 0.026, 0, 0, 6.28); ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -943,6 +953,20 @@
     var hpPct = game ? Math.max(0, game.tree / game.treeMax) : 1;
     ctx.save();
     ctx.translate(x, y);
+
+    // sacred ground
+    var sgr = ctx.createRadialGradient(0, 0, 2, 0, 0, s * 1.9);
+    sgr.addColorStop(0, 'rgba(140,255,210,.20)');
+    sgr.addColorStop(0.55, 'rgba(90,180,255,.08)');
+    sgr.addColorStop(1, 'rgba(90,180,255,0)');
+    ctx.fillStyle = sgr;
+    ctx.beginPath(); ctx.arc(0, 0, s * 1.9, 0, 6.28); ctx.fill();
+    ctx.strokeStyle = 'rgba(160,255,220,.20)';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([4, 8]);
+    ctx.beginPath(); ctx.ellipse(0, 0, s * 1.5, s * 0.4, 0, 0, 6.28); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 0, s * 1.05, s * 0.28, 0, 0, 6.28); ctx.stroke();
+    ctx.setLineDash([]);
 
     // roots
     ctx.strokeStyle = 'rgba(90,220,170,.35)';
@@ -1754,6 +1778,7 @@
     gamble: doGamble,
     merge: doMergeAll,
     mythic: doMythic,
+    fx: fx,
     state: function () {
       if (!game) return null;
       return { wave: game.wave, tree: game.tree, gold: game.gold, star: game.star, phase: game.phase, board: game.board, tut: game.tut };

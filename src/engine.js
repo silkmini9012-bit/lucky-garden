@@ -787,16 +787,17 @@ var LuckRPG = (function () {
     if (style === 'moon' && !u.mythic) {
       // piercing line up the lane
       var lane = cellIdx % COLS;
-      var hits = 0;
+      var hits = 0, topY = 0;
       for (var m = 0; m < this.enemies.length; m++) {
         var en = this.enemies[m];
         if (en.hp <= 0) continue;
         if (Math.abs(en.x - LAYOUT.colX[lane]) > 0.14) continue;
         if (en.y > pos.y) continue;
         this.hit(en, dmg * (hits === 0 ? 1 : 0.7), crit, st.color);
+        topY = Math.min(topY, en.y - 0.02);
         hits++;
       }
-      this.log('beam', { x: pos.x, y: pos.y, ty: 0, color: st.color, w: 1 });
+      if (hits) this.log('beam', { x: pos.x, y: pos.y, ty: Math.max(0, topY), color: st.color, w: 1 });
       return hits > 0;
     }
     if (style === 'guard' && !u.mythic) {
