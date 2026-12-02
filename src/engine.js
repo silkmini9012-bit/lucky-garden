@@ -10,7 +10,7 @@ var LuckRPG = (function () {
     { name: '희귀', color: '#5fd3ff', mult: 1.8, weight: 27, glow: 'rgba(95,211,255,.85)' },
     { name: '영웅', color: '#b98cff', mult: 3.2, weight: 11, glow: 'rgba(185,140,255,.9)' },
     { name: '전설', color: '#ffc35c', mult: 6.0, weight: 3.2, glow: 'rgba(255,195,92,.95)' },
-    { name: '기적', color: '#ff5fa8', mult: 11.0, weight: 0.7, glow: 'rgba(255,95,168,.95)' }
+    { name: '기적', color: '#ff5fa8', mult: 11.0, weight: 0.8, glow: 'rgba(255,95,168,.95)' }
   ];
 
   var TYPES = [
